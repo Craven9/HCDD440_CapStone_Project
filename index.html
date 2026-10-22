@@ -50,6 +50,8 @@ document.documentElement.setAttribute("data-theme",t);})();
 :root{color-scheme:light;--on-danger:#ffffff;--hl:#fde68a;--hl-ink:#1e2420}
 @media screen{ :root[data-theme="dark"]{color-scheme:dark;--on-danger:#121513;--hl:#e8c95a;--hl-ink:#17190f} }
 *,*::before,*::after{box-sizing:inherit}
+/* contents of <details> don't inherit sizing in Chromium, so set it directly */
+details *,details *::before,details *::after{box-sizing:border-box}
 html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.5;-webkit-font-smoothing:antialiased}
 button,input,textarea,select{font:inherit;color:inherit}
@@ -71,6 +73,11 @@ textarea.field{resize:vertical;min-height:90px;font-family:var(--serif);font-siz
 mark.chg{background:var(--hl);color:var(--hl-ink);border-radius:3px;padding:.05em .15em;margin:0 -.05em;-webkit-box-decoration-break:clone;box-decoration-break:clone;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 mark.chg .cl{color:inherit;text-decoration-color:currentColor}
 del.rm{text-decoration:line-through;text-decoration-thickness:1.5px;text-decoration-color:var(--danger);color:var(--muted)}
+.edit-box{border:1px solid var(--acc);border-radius:12px;padding:16px;margin:10px 0;display:flex;flex-direction:column;gap:2px;background:var(--surface);box-shadow:0 0 0 3px var(--acc-soft)}
+.edit-box .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.edit-box .orig-ref{font-size:15px;color:var(--muted);margin:2px 0 6px}
+.edit-box .orig-ref b{color:var(--ink)}
+.ruling .meta .edited{font-style:italic}
 .hl-row{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;font-size:15px;color:var(--muted)}
 .hl-toggle{display:inline-flex;align-items:center;gap:8px;color:var(--ink);font-weight:500;cursor:pointer}
 .hl-toggle input{width:18px;height:18px;margin:0;accent-color:var(--acc);cursor:pointer}
@@ -556,7 +563,7 @@ const plural=(n,w)=>`${n} ${w}${n===1?"":"s"}`;
 const roleOf=v=>["gm","newRuleset","edit","view"].includes(v)?"gm":["player","join","pview"].includes(v)?"pl":"";
 
 function toast(msg){const t=document.createElement("div");t.className="toast";t.setAttribute("role","status");t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),1900);}
-function go(view,id=null){Object.assign(V,{joinAlready:false,joinRaw:"",view,id,editing:null,sideOpen:false,filter:"All",q:"",joinFound:null,joinErr:"",menu:null,modal:null,cq:"",rulingForm:false});render();$(".scroll")?.scrollTo(0,0);}
+function go(view,id=null){Object.assign(V,{edit:null,joinAlready:false,joinRaw:"",view,id,editing:null,sideOpen:false,filter:"All",q:"",joinFound:null,joinErr:"",menu:null,modal:null,cq:"",rulingForm:false});render();$(".scroll")?.scrollTo(0,0);}
 
 function rulesFor(r){
   const list=OFFICIAL.map(o=>({...o,src:r.overrides[o.id]?"Modified":"Official",text:r.overrides[o.id]||o.text,orig:o.text}));
@@ -838,11 +845,11 @@ function editPage(){
       <textarea class="field" id="ovText" aria-label="Your version of ${esc(o.title)}">${esc(mod||o.text)}</textarea>
       <div class="actions" style="margin-top:10px"><button class="btn" data-saveov="${o.id}">Save change</button><button class="btn ghost" data-cancel>Cancel</button></div></div>`;
     return `<div class="rule"><header><h4>${esc(o.title)}</h4><span class="tag">${o.cat}</span>${mod?srcTag("Modified"):""}<span class="grow"></span>
-      <button class="act" data-ov="${o.id}">${ic("pen",15)}Modify</button>${mod?`<button class="act" data-reset="${o.id}">Restore official</button>`:""}</header>
+      <button class="act" data-ov="${o.id}" aria-label="Edit ${esc(o.title)}">${ic("pen",15)}Edit</button>${mod?`<button class="act" data-reset="${o.id}">Restore official</button>`:""}</header>
       ${mod?(()=>{const d=HL?diffWords(o.text,mod):{official:esc(o.text),gm:esc(mod)};return `<div class="cmp"><div><small>Official 5e</small><p>${d.official}</p></div><div class="yours"><small>Your table</small><p>${d.gm}</p></div></div>`;})():`<p class="rtext">${esc(o.text)}</p>`}</div>`;
   }).join("");
-  const cus=r.custom.map(c=>`<div class="rule"><header><h4>${esc(c.title)}</h4><span class="tag">${esc(c.cat)}</span>${srcTag("Custom")}<span class="grow"></span>
-    <button class="act bad" data-delc="${c.id}">${ic("trash",15)}Remove</button></header><p class="rtext">${esc(c.text)}</p></div>`).join("");
+  const cus=r.custom.map(c=>isEditing("rule",c.id)?ruleEditor(r,{...c,src:"Custom"}):`<div class="rule"><header><h4>${esc(c.title)}</h4><span class="tag">${esc(c.cat)}</span>${srcTag("Custom")}<span class="grow"></span>
+    ${editBtn(`data-editrule="${c.id}"`,c.title)}<button class="act bad" data-delc="${c.id}">${ic("trash",15)}Remove</button></header><p class="rtext">${esc(c.text)}</p></div>`).join("");
   return `${head("pen",r.name)}
   <dl class="props"><dt>Base system</dt><dd><span class="tag">${esc(r.base)}</span></dd><dt>Campaign</dt><dd>${esc(r.campaign)}</dd><dt>Description</dt><dd>${esc(r.desc)||'<span class="muted">None yet</span>'}</dd></dl>
   <div class="actions"><button class="btn ghost" data-go="view" data-id="${r.id}">${ic("eye",16)}View complete rules</button><button class="btn ghost" data-share="${r.id}">${ic("link",16)}Share</button></div>
@@ -860,7 +867,7 @@ function editPage(){
   ${off}`;
 }
 
-function rulesList(r){
+function rulesList(r,gm=false){
   const rul=id=>(r.rulings||[]).filter(z=>z.rule===id).map(z=>`<div class="rul-inline"><b>GM ruling · ${fmtDate(z.date)}</b><p>${linkConds(esc(z.a))}</p></div>`).join("");
   let list=rulesFor(r);const f=V.filter,q=V.q.trim().toLowerCase();
   if(f==="Official")list=list.filter(x=>x.src==="Official");
@@ -872,7 +879,8 @@ function rulesList(r){
     return `<details class="grp" open><summary>${ic("chev",16,2.2).replace('class="i"','class="i chev"')}${cat}<span class="n">${items.length}</span></summary>
       ${items.map(x=>{const d=HL&&x.src==="Modified"?diffWords(x.orig,x.text):null;
         const body=d?d.gm:HL&&x.src==="Custom"?markAll(x.text):esc(x.text), orig=d?d.official:esc(x.orig||"");
-        return `<article class="rule"><header><h4>${esc(x.title)}</h4>${srcTag(x.src)}</header><p class="rtext">${linkConds(body)}</p>
+        if(gm&&isEditing("rule",x.id))return ruleEditor(r,x);
+        return `<article class="rule"><header><h4>${esc(x.title)}</h4>${srcTag(x.src)}${gm?`<span class="grow"></span>${editBtn(`data-editrule="${x.id}"`,x.title)}`:""}</header><p class="rtext">${linkConds(body)}</p>
         ${x.src==="Modified"?`<details class="orig"><summary>See the official rule</summary><p>${linkConds(orig)}</p></details>`:""}${rul(x.id)}</article>`;}).join("")}</details>`;}).join("");
   return `<div class="toolbar"><div class="searchbox">${ic("search",18)}<input class="field" id="q" placeholder="Search rules" value="${esc(V.q)}" aria-label="Search rules"></div><div class="chips">${chips}</div>${hlRow(r,r.owner===me())}</div>
   ${groups||empty("search","No rules match","Clear the search or pick another filter.",`<button class="btn ghost" data-clear>Clear search and filters</button>`)}`;
@@ -884,7 +892,7 @@ function viewPage(){
   return `${head("scroll",r.name,esc(r.desc))}
   <div class="note">${ic("book",20)}<div>${plural(off,"official rule")} unchanged, ${Object.keys(r.overrides).length} modified, and ${plural(r.custom.length,"custom rule")}.</div></div>
   <div class="actions"><button class="btn" data-go="edit" data-id="${r.id}">${ic("pen",16)}Edit ruleset</button><button class="btn ghost" data-share="${r.id}">${ic("link",16)}Share</button><button class="btn ghost" data-print>${ic("print",16)}Print rules</button></div>
-  ${printHead(r)}${rulingsSection(r,true)}<h2>Rules</h2>${rulesList(r)}`;
+  ${printHead(r)}${rulingsSection(r,true)}<h2>Rules</h2>${rulesList(r,true)}`;
 }
 
 function playerPage(){
@@ -938,11 +946,34 @@ function condsPage(){
   ${list.length?`<div class="cgrid">${list.map(condCard).join("")}</div>`:empty("search","No conditions match","Try a different word.","")}
   <p class="hint" style="margin-top:24px">Summarized from the D&D 5e System Reference Document 5.1 by Wizards of the Coast, available under CC BY 4.0.</p>`;
 }
+function ruleEditor(r,x){
+  const isCustom=x.src==="Custom", o=OFFICIAL.find(z=>z.id===x.id);
+  return `<form class="edit-box no-print" id="ruleEditForm" data-rule="${x.id}" aria-label="Edit ${esc(x.title)}">
+    ${isCustom?`<div class="two"><div><label class="lb" for="erTitle" style="margin-top:0">Rule name</label><input class="field" id="erTitle" required value="${esc(x.title)}"></div>
+      <div><label class="lb" for="erCat" style="margin-top:0">Category</label><select class="field" id="erCat">${CATS.map(c=>`<option ${c===x.cat?"selected":""}>${c}</option>`).join("")}</select></div></div>`
+      :`<b style="font-size:17px">${esc(x.title)}</b><p class="orig-ref"><b>Official 5e:</b> ${esc(o.text)}</p>`}
+    <label class="lb" for="erText" ${isCustom?"":'style="margin-top:0"'}>${isCustom?"How it works":"Your table's version"}</label>
+    <textarea class="field" id="erText" required>${esc(x.text)}</textarea>
+    <div class="row"><button class="btn">Save changes</button><button type="button" class="btn ghost" data-canceledit>Cancel</button>
+      ${!isCustom&&r.overrides[x.id]?`<button type="button" class="btn ghost" data-resetedit="${x.id}">Restore official rule</button>`:""}</div>
+  </form>`;
+}
+function rulingEditor(r,x){
+  return `<form class="edit-box no-print" id="rulingEditForm" data-ruling="${x.id}" aria-label="Edit ruling">
+    <label class="lb" for="elQ" style="margin-top:0">What came up at the table?</label><input class="field" id="elQ" required value="${esc(x.q)}">
+    <label class="lb" for="elA">Your ruling</label><textarea class="field" id="elA" required>${esc(x.a)}</textarea>
+    <label class="lb" for="elR">Related rule (optional)</label>
+    <select class="field" id="elR"><option value="">None</option>${rulesFor(r).map(z=>`<option value="${z.id}" ${z.id===x.rule?"selected":""}>${esc(z.title)}</option>`).join("")}</select>
+    <div class="row"><button class="btn">Save changes</button><button type="button" class="btn ghost" data-canceledit>Cancel</button></div>
+  </form>`;
+}
+const editBtn=(attr,label)=>`<button class="act no-print" ${attr} aria-label="Edit ${esc(label)}">${ic("pen",15)}Edit</button>`;
+const isEditing=(kind,id)=>V.edit&&V.edit.kind===kind&&V.edit.id===id;
 function rulingsSection(r,gm){
   const all=rulesFor(r), nameOf=id=>all.find(x=>x.id===id)?.title;
   const list=[...(r.rulings||[])].sort((a,b)=>b.date.localeCompare(a.date));
-  const items=list.map(x=>`<article class="ruling"><div class="meta"><span>${fmtDate(x.date)}</span>${x.rule&&nameOf(x.rule)?`<span class="tag">About: ${esc(nameOf(x.rule))}</span>`:""}
-      ${gm?`<span style="flex:1"></span><button class="act bad no-print" data-delruling="${x.id}">${ic("trash",15)}Remove</button>`:""}</div>
+  const items=list.map(x=>gm&&isEditing("ruling",x.id)?rulingEditor(r,x):`<article class="ruling"><div class="meta"><span>${fmtDate(x.date)}${x.edited&&x.edited!==x.date?` <span class="edited">· edited ${fmtDate(x.edited)}</span>`:""}</span>${x.rule&&nameOf(x.rule)?`<span class="tag">About: ${esc(nameOf(x.rule))}</span>`:""}
+      ${gm?`<span style="flex:1"></span>${editBtn(`data-editruling="${x.id}"`,"ruling: "+x.q)}<button class="act bad no-print" data-delruling="${x.id}">${ic("trash",15)}Remove</button>`:""}</div>
     <p class="q">${linkConds(esc(x.q))}</p><p class="a">${linkConds(esc(x.a))}</p></article>`).join("");
   const form=gm&&V.rulingForm?`<form class="panel no-print" id="rulingForm">
     <label class="lb" for="rq" style="margin-top:0">What came up at the table?</label>
@@ -1097,6 +1128,19 @@ function bind(){
     V.presetForm=false;V.presetDraft=null;save();V.focus=`[data-preset="${id}"]`;render();toast("Roll saved");});
   on("[data-addruling]",()=>{V.rulingForm=true;V.focus="#rq";render();});
   on("[data-cancelruling]",()=>{V.rulingForm=false;render();});
+  on("[data-editrule]",b=>{V.editing=null;V.rulingForm=false;V.edit={kind:"rule",id:b.dataset.editrule};V.focus="#erText";render();});
+  on("[data-editruling]",b=>{V.editing=null;V.rulingForm=false;V.edit={kind:"ruling",id:b.dataset.editruling};V.focus="#elA";render();});
+  on("[data-ov]",()=>{V.edit=null;});
+  on("[data-canceledit]",()=>{const e=V.edit;V.edit=null;V.focus=e?(e.kind==="rule"?`[data-editrule="${e.id}"]`:`[data-editruling="${e.id}"]`):null;render();});
+  on("[data-resetedit]",b=>{const r=byId(V.id);delete r.overrides[b.dataset.resetedit];V.edit=null;V.focus=`[data-editrule="${b.dataset.resetedit}"]`;save();render();toast("Official rule restored");});
+  onSubmit("#ruleEditForm",()=>{const r=byId(V.id),id=V.edit.id,text=$("#erText").value.trim();
+    const c=r.custom.find(z=>z.id===id);
+    if(c){c.title=$("#erTitle").value.trim();c.cat=$("#erCat").value;c.text=text;}
+    else{const o=OFFICIAL.find(z=>z.id===id);if(text===o.text)delete r.overrides[id];else r.overrides[id]=text;}
+    V.edit=null;V.focus=`[data-editrule="${id}"]`;save();render();toast("Rule updated");});
+  onSubmit("#rulingEditForm",()=>{const r=byId(V.id),x=r.rulings.find(z=>z.id===V.edit.id);
+    x.q=$("#elQ").value.trim();x.a=$("#elA").value.trim();x.rule=$("#elR").value;x.edited=new Date().toLocaleDateString("en-CA");
+    V.edit=null;V.focus=`[data-editruling="${x.id}"]`;save();render();toast("Ruling updated");});
   on("[data-delruling]",b=>{const r=byId(V.id);r.rulings=(r.rulings||[]).filter(x=>x.id!==b.dataset.delruling);save();render();toast("Ruling removed");});
   onSubmit("#rulingForm",()=>{const r=byId(V.id);
     r.rulings=r.rulings||[];r.rulings.unshift({id:uid(),date:new Date().toLocaleDateString("en-CA"),q:$("#rq").value.trim(),a:$("#ra").value.trim(),rule:$("#rr").value});
