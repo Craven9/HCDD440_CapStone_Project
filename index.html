@@ -4,15 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Rulebook</title>
+<meta name="description" content="Keep your D&D 5e table's rules, house rules and GM rulings in one place, with a dice roller and conditions reference.">
+<meta name="theme-color" content="#2e6a4c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%232e6a4c'/%3E%3Cpath d='M12 4l6.5 3.75v8.5L12 20l-6.5-3.75v-8.5z M12 8l3.5 6h-7z' fill='none' stroke='white' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E">
+<script>
+(function(){var t=null;try{t=localStorage.getItem("rulebook-theme");}catch(e){}
+if(t!=="light"&&t!=="dark")t=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";
+document.documentElement.setAttribute("data-theme",t);})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;0,700;1,400&family=Alegreya+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#eef0ec; --surface:#ffffff; --raised:#f7f8f5; --ink:#1e2420; --muted:#5f6760; --faint:#8a918a;
+  --bg:#eef0ec; --surface:#ffffff; --raised:#f7f8f5; --ink:#1e2420; --muted:#5f6760; --faint:#666d66;
   --line:#dcdfd9; --hover:rgba(30,36,32,.05);
   --gm:#2e6a4c; --gm-soft:#e3efe7; --pl:#6a4c9c; --pl-soft:#ece6f5;
-  --off:#34648f; --off-soft:#e2ecf5; --mod:#9a600f; --mod-soft:#f7ecd9; --cus:#a8435a; --cus-soft:#f7e4e8;
+  --off:#34648f; --off-soft:#e2ecf5; --mod:#865207; --mod-soft:#f7ecd9; --cus:#a8435a; --cus-soft:#f7e4e8;
   --danger:#b83a34; --shadow:rgba(20,28,22,.14);
   --acc:#1e2420; --acc-soft:#e3e6e0; --on-acc:#ffffff;
   --serif:"Alegreya",Georgia,"Times New Roman",serif;
@@ -21,24 +29,26 @@
   padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
 }
 @media screen and (prefers-color-scheme:dark){ :root:not([data-theme="light"]){
-  --bg:#121513; --surface:#1a1e1b; --raised:#20251f; --ink:#e6e8e3; --muted:#a0a79f; --faint:#788078;
+  --bg:#121513; --surface:#1a1e1b; --raised:#20251f; --ink:#e6e8e3; --muted:#a0a79f; --faint:#949b93;
   --line:#2d332e; --hover:rgba(255,255,255,.05);
   --gm:#72c197; --gm-soft:#1d2f25; --pl:#b297e2; --pl-soft:#29223a;
   --off:#82b2de; --off-soft:#1b2836; --mod:#e2aa52; --mod-soft:#33291a; --cus:#e68fa0; --cus-soft:#37222a;
   --danger:#e3726b; --shadow:rgba(0,0,0,.5); --acc:#e6e8e3; --acc-soft:#262b27; --on-acc:#121513;
 }}
-:root[data-theme="dark"]{
-  --bg:#121513; --surface:#1a1e1b; --raised:#20251f; --ink:#e6e8e3; --muted:#a0a79f; --faint:#788078;
+@media screen{ :root[data-theme="dark"]{
+  --bg:#121513; --surface:#1a1e1b; --raised:#20251f; --ink:#e6e8e3; --muted:#a0a79f; --faint:#949b93;
   --line:#2d332e; --hover:rgba(255,255,255,.05);
   --gm:#72c197; --gm-soft:#1d2f25; --pl:#b297e2; --pl-soft:#29223a;
   --off:#82b2de; --off-soft:#1b2836; --mod:#e2aa52; --mod-soft:#33291a; --cus:#e68fa0; --cus-soft:#37222a;
   --danger:#e3726b; --shadow:rgba(0,0,0,.5); --acc:#e6e8e3; --acc-soft:#262b27; --on-acc:#121513;
-}
+}}
 [data-role="gm"]{--acc:var(--gm);--acc-soft:var(--gm-soft)}
 [data-role="pl"]{--acc:var(--pl);--acc-soft:var(--pl-soft)}
 @media screen and (prefers-color-scheme:dark){ :root:not([data-theme="light"]) [data-role]{--on-acc:#121513} }
-:root[data-theme="dark"] [data-role]{--on-acc:#121513}
+@media screen{ :root[data-theme="dark"] [data-role]{--on-acc:#121513} }
 
+:root{color-scheme:light;--on-danger:#ffffff;--hl:#fde68a;--hl-ink:#1e2420}
+@media screen{ :root[data-theme="dark"]{color-scheme:dark;--on-danger:#121513;--hl:#e8c95a;--hl-ink:#17190f} }
 *,*::before,*::after{box-sizing:inherit}
 html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.5;-webkit-font-smoothing:antialiased}
@@ -54,10 +64,18 @@ button{cursor:pointer}
 .btn:hover{filter:brightness(1.08)}
 .btn.ghost{background:var(--surface);color:var(--ink);border-color:var(--line);font-weight:500}
 .btn.ghost:hover{background:var(--raised);filter:none}
-.btn.danger{background:var(--danger);color:#fff}
+.btn.danger{background:var(--danger);color:var(--on-danger)}
 .field{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:7px;background:var(--surface);font-size:16px}
 .field:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-soft)}
 textarea.field{resize:vertical;min-height:90px;font-family:var(--serif);font-size:17px;line-height:1.55}
+mark.chg{background:var(--hl);color:var(--hl-ink);border-radius:3px;padding:.05em .15em;margin:0 -.05em;-webkit-box-decoration-break:clone;box-decoration-break:clone;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+mark.chg .cl{color:inherit;text-decoration-color:currentColor}
+del.rm{text-decoration:line-through;text-decoration-thickness:1.5px;text-decoration-color:var(--danger);color:var(--muted)}
+.hl-row{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;font-size:15px;color:var(--muted)}
+.hl-toggle{display:inline-flex;align-items:center;gap:8px;color:var(--ink);font-weight:500;cursor:pointer}
+.hl-toggle input{width:18px;height:18px;margin:0;accent-color:var(--acc);cursor:pointer}
+.field::placeholder{color:var(--faint);opacity:1}
+select.field option{background:var(--surface);color:var(--ink)}
 label.lb{font-size:14px;font-weight:500;color:var(--muted);margin-top:10px}
 .err{color:var(--danger);font-size:14px;min-height:20px}
 
@@ -75,6 +93,8 @@ label.lb{font-size:14px;font-weight:500;color:var(--muted);margin-top:10px}
 .auth .sub{color:var(--muted);margin:0 0 24px;max-width:26em}
 .auth form{display:flex;flex-direction:column;gap:4px;max-width:360px}
 .auth form .btn{justify-content:center;margin-top:10px;padding:10px}
+.demo-note{display:flex;gap:10px;align-items:flex-start;max-width:360px;margin:0 0 20px;padding:10px 12px;border-radius:9px;background:var(--mod-soft);color:var(--ink);font-size:14.5px;line-height:1.45}
+.demo-note .i{color:var(--mod);margin-top:1px}
 .or{display:flex;align-items:center;gap:12px;color:var(--faint);font-size:14px;margin:14px 0 4px}
 .or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
 .swap{margin-top:22px;color:var(--muted);font-size:15px;margin-bottom:auto}
@@ -225,7 +245,13 @@ button.crumb:hover{background:var(--hover);color:var(--ink)}
 
 
 /* ---------- Topbar extras ---------- */
-.topbar .tb-right{margin-left:auto;display:flex;gap:4px}
+.topbar .tb-right{margin-left:auto;display:flex;gap:6px;align-items:center}
+.theme-btn{display:inline-flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:7px;padding:4px 10px;font-size:14.5px;color:var(--ink)}
+.theme-btn:hover{background:var(--hover)}
+.theme-btn .i{color:var(--muted)}
+.auth-theme{position:absolute;top:calc(16px + env(safe-area-inset-top,0px));right:16px;z-index:5}
+.auth{position:relative}
+html.theme-anim *,html.theme-anim *::before,html.theme-anim *::after{transition:background-color .2s,border-color .2s,color .2s,fill .2s!important}
 .tb-dice{display:inline-flex;align-items:center;gap:6px;background:none;border:1px solid var(--line);border-radius:7px;padding:4px 10px;font-size:14.5px;color:var(--ink)}
 .tb-dice:hover{background:var(--hover)}
 .scrim{display:none}
@@ -322,6 +348,8 @@ button.crumb:hover{background:var(--hover);color:var(--ink)}
   .topbar .crumb:not(.here),.topbar .crumb-sep{display:none}
   .crumb.here{max-width:60vw;font-weight:700}
   .tb-dice{display:none}
+  .theme-btn .tl{display:none}
+  .theme-btn{padding:8px}
   .page{padding:0 16px calc(110px + env(safe-area-inset-bottom,0px))}
   .page h1{font-size:30px}
   .page>.tile{width:62px;height:62px;margin-top:-34px}
@@ -380,9 +408,11 @@ button.crumb:hover{background:var(--hover);color:var(--ink)}
   .ruling,.cond{break-inside:avoid}
   .rul-inline{background:none;border-left:1.5pt solid #000}
   .rul-inline p,.ruling .a{font-size:10.5pt}
+  .hl-row{display:none!important}
+  mark.chg{background:#fde68a!important;color:#000!important}
   .tag{background:none!important;color:#000!important;border:.75pt solid #777;font-size:8pt;line-height:13pt}
 }
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (prefers-reduced-motion:reduce){*,html.theme-anim *{transition:none!important}}
 </style>
 </head>
 <body>
@@ -419,6 +449,8 @@ const P={
   d100:"M8 4a5 5 0 1 0 0 10A5 5 0 1 0 8 4z M16 10a5 5 0 1 0 0 10 5 5 0 1 0 0-10z",
   shield:"M12 3l8 3v6c0 4.6-3.4 8-8 9-4.6-1-8-4.4-8-9V6z M9 12l2 2 4-4",
   gavel:"M13.5 4.5l6 6 M10.5 7.5l6 6 M12 6l-5 5 6 6 5-5 M9.5 14.5L3.5 20.5 M13 21h8",
+  sun:"M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M12 2.5v2 M12 19.5v2 M4.6 4.6l1.4 1.4 M18 18l1.4 1.4 M2.5 12h2 M19.5 12h2 M4.6 19.4L6 18 M18 6l1.4-1.4",
+  moon:"M20 14.5A8.5 8.5 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z",
   users:"M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5 M16 4.5a3.5 3.5 0 0 1 0 6.5 M18 14.8c1.8.7 3 2.5 3 5.2"
 };
 const ic=(n,s=18,w=1.8)=>`<svg class="i" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${n==="dots"?3.2:n==="dice"?Math.max(w,2.2):w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${P[n]}"/></svg>`;
@@ -508,20 +540,23 @@ S.presets=S.presets||{};
 S.rulesets.forEach(r=>{if(!r.rulings)r.rulings=r.id==="rs-ember"?EMBER_RULINGS.map(x=>({...x})):[];});
 function save(){try{localStorage.setItem("rulebook-v1",JSON.stringify(S));}catch(e){}}
 
-let V={view:"home",id:null,authMode:"login",authStep:1,pending:null,filter:"All",q:"",editing:null,modal:null,sideOpen:false,joinFound:null,joinErr:"",menu:null,dice:{n:1,sides:20,mod:0,mode:"normal"},rolls:[],lastRoll:null,fresh:false,focus:null,cq:"",rulingForm:false,presetForm:false,presetDraft:null,presetErr:""};
+const joinParam=(new URLSearchParams(location.search).get("join")||"").trim().toUpperCase();
+if(joinParam){try{history.replaceState(null,"",siteURL());}catch(e){}}
+let V={pendingJoin:joinParam||null,joinRaw:"",view:"home",id:null,authMode:"login",authStep:1,pending:null,filter:"All",q:"",editing:null,modal:null,sideOpen:false,joinFound:null,joinErr:"",menu:null,dice:{n:1,sides:20,mod:0,mode:"normal"},rolls:[],lastRoll:null,fresh:false,focus:null,cq:"",rulingForm:false,presetForm:false,presetDraft:null,presetErr:""};
 
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const me=()=>S.user?.name||"You";
 const mine=()=>S.rulesets.filter(r=>r.owner===me());
 const byId=id=>S.rulesets.find(r=>r.id===id);
-const shareURL=r=>"https://rulebook.app/join/"+r.shareCode;
+const siteURL=()=>location.href.split(/[?#]/)[0];
+const shareURL=r=>siteURL()+"?join="+r.shareCode;
 const changes=r=>Object.keys(r.overrides).length+r.custom.length;
 const plural=(n,w)=>`${n} ${w}${n===1?"":"s"}`;
 const roleOf=v=>["gm","newRuleset","edit","view"].includes(v)?"gm":["player","join","pview"].includes(v)?"pl":"";
 
 function toast(msg){const t=document.createElement("div");t.className="toast";t.setAttribute("role","status");t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),1900);}
-function go(view,id=null){Object.assign(V,{view,id,editing:null,sideOpen:false,filter:"All",q:"",joinFound:null,joinErr:"",menu:null,modal:null,cq:"",rulingForm:false});render();$(".scroll")?.scrollTo(0,0);}
+function go(view,id=null){Object.assign(V,{joinAlready:false,joinRaw:"",view,id,editing:null,sideOpen:false,filter:"All",q:"",joinFound:null,joinErr:"",menu:null,modal:null,cq:"",rulingForm:false});render();$(".scroll")?.scrollTo(0,0);}
 
 function rulesFor(r){
   const list=OFFICIAL.map(o=>({...o,src:r.overrides[o.id]?"Modified":"Official",text:r.overrides[o.id]||o.text,orig:o.text}));
@@ -588,6 +623,62 @@ function critDamage(){
   V.rolls[0]={label:p.name+" (critical)",total:`${L.hit.total} to hit · ${L.dmg.total} dmg`};V.fresh=true;
 }
 
+/* ---------- What the GM changed: word-level comparison with the official rule ---------- */
+let HL=true;try{HL=localStorage.getItem("rulebook-hl")!=="off";}catch(e){}
+function diffWords(oldText,newText){
+  const A=String(oldText).trim().split(/\s+/),B=String(newText).trim().split(/\s+/);
+  const key=w=>w.toLowerCase().replace(/[^a-z0-9]/g,"");
+  const n=A.length,m=B.length,dp=Array.from({length:n+1},()=>new Int32Array(m+1));
+  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)dp[i][j]=key(A[i])===key(B[j])?dp[i+1][j+1]+1:Math.max(dp[i+1][j],dp[i][j+1]);
+  const a=[],b=[];let i=0,j=0;
+  while(i<n||j<m){
+    if(i<n&&j<m&&key(A[i])===key(B[j])){a.push([A[i++],0]);b.push([B[j++],0]);}
+    else if(j<m&&(i>=n||dp[i][j+1]>=dp[i+1][j]))b.push([B[j++],1]);
+    else a.push([A[i++],1]);
+  }
+  const wrap=(arr,tag,cls)=>{let out="",run=[];
+    const flush=()=>{if(run.length){out+=(out?" ":"")+`<${tag} class="${cls}">${run.map(esc).join(" ")}</${tag}>`;run=[];}};
+    arr.forEach(([w,ch])=>{if(ch)run.push(w);else{flush();out+=(out?" ":"")+esc(w);}});flush();return out;};
+  return {official:wrap(a,"del","rm"),gm:wrap(b,"mark","chg")};
+}
+const markAll=t=>`<mark class="chg">${esc(t)}</mark>`;
+function hlRow(r,gm){
+  if(!changes(r))return"";
+  return `<div class="hl-row"><label class="hl-toggle"><input type="checkbox" data-hl ${HL?"checked":""}>Highlight changes</label>
+    ${HL?`<span><mark class="chg">Highlighted</mark> text is what ${gm?"you":"the GM"} changed or added.</span>`:""}</div>`;
+}
+
+/* ---------- Light / dark mode ---------- */
+const THEME_KEY="rulebook-theme";
+const curTheme=()=>document.documentElement.getAttribute("data-theme")==="dark"?"dark":"light";
+function setTheme(t,remember){
+  const el=document.documentElement;
+  el.classList.add("theme-anim");el.setAttribute("data-theme",t);
+  setTimeout(()=>el.classList.remove("theme-anim"),260);
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content",t==="dark"?"#121513":"#2e6a4c");
+  if(remember){try{localStorage.setItem(THEME_KEY,t);}catch(e){}}
+}
+function themeBtn(cls=""){
+  const dark=curTheme()==="dark",next=dark?"light":"dark";
+  return `<button class="theme-btn ${cls}" data-theme-toggle aria-label="Switch to ${next} mode" title="Switch to ${next} mode">${ic(dark?"sun":"moon",16)}<span class="tl">${dark?"Light mode":"Dark mode"}</span></button>`;
+}
+// Follow the device setting until the person picks a mode themselves
+try{const mq=matchMedia("(prefers-color-scheme: dark)");let saved=null;try{saved=localStorage.getItem(THEME_KEY);}catch(e){}
+  if(!saved&&mq.addEventListener)mq.addEventListener("change",e=>{let s2=null;try{s2=localStorage.getItem(THEME_KEY);}catch(x){}if(!s2){setTheme(e.matches?"dark":"light",false);render();}});}catch(e){}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-theme-toggle]");if(!b)return;
+  const next=curTheme()==="dark"?"light":"dark";setTheme(next,true);render();
+  document.querySelector("[data-theme-toggle]")?.focus({preventScroll:true});toast(next==="dark"?"Dark mode on":"Light mode on");});
+
+/* ---------- Forms: run the action on click or Enter directly, so they work even where form submission is blocked ---------- */
+function onSubmit(sel,fn){
+  const f=document.querySelector("#root "+sel);if(!f)return;
+  let busy=false;
+  const run=()=>{if(busy)return;if(f.reportValidity&&!f.reportValidity())return;busy=true;try{fn();}finally{busy=false;}};
+  f.addEventListener("submit",e=>{e.preventDefault();run();});
+  f.querySelectorAll('button:not([type="button"])').forEach(b=>b.addEventListener("click",e=>{e.preventDefault();run();}));
+  f.querySelectorAll("input").forEach(i=>i.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();run();}}));
+}
+
 /* ---------- Auth ---------- */
 const brand=`<div class="brand">${ic("d20",26,1.6)}<span>Rulebook</span></div>`;
 function authArt(){
@@ -595,7 +686,7 @@ function authArt(){
     <div>
     <div class="preview" data-role="gm">
       <div class="ph"><div class="tile" style="box-shadow:none;border-radius:9px">${ic("scroll",18)}</div><h3>Emberfall house rules</h3></div>
-      <div class="pr"><b>Long rest ${srcTag("Modified")}</b><p>Only in a safe haven, such as an inn or a warded camp.</p></div>
+      <div class="pr"><b>Long rest ${srcTag("Modified")}</b><p>Only in a <mark class="chg">safe haven</mark>, such as an inn or a warded camp.</p></div>
       <div class="pr"><b>Flasks of fire oil ${srcTag("Custom")}</b><p>Throwing and lighting oil takes a single action.</p></div>
       <div class="pr"><b>Advantage ${srcTag("Official")}</b><p>Roll two d20s and use the higher result.</p></div>
     </div>
@@ -603,7 +694,7 @@ function authArt(){
   </div>`;
 }
 function authView(){
-  if(V.authStep===2) return `<div class="auth" data-role="gm"><div class="auth-form">${brand}
+  if(V.authStep===2) return `<div class="auth" data-role="gm">${themeBtn("auth-theme")}<div class="auth-form">${brand}
     <p class="muted" style="margin:0 0 6px;font-weight:500">Step 2 of 2</p>
     <h1>Set up your account</h1><p class="sub">This is the name your players and GMs will see.</p>
     <form id="setupForm"><label class="lb" for="dn">Display name</label>
@@ -611,9 +702,11 @@ function authView(){
       <div class="err" id="aerr"></div><button class="btn">Continue to dashboard</button></form>
     <div style="margin-bottom:auto"></div></div>${authArt()}</div>`;
   const login=V.authMode==="login";
-  return `<div class="auth" data-role="gm"><div class="auth-form">${brand}
+  return `<div class="auth" data-role="gm">${themeBtn("auth-theme")}<div class="auth-form">${brand}
     <h1>${login?"Welcome back to the table":"Create your account"}</h1>
     <p class="sub">Keep your group's D&D rules, house rules and all, in one shared place.</p>
+    ${V.pendingJoin?`<div class="demo-note" style="background:var(--gm-soft)">${ic("link",18)}<div>You've been invited to a campaign. Log in or try the demo, and we'll take you straight to it.</div></div>`:""}
+    <div class="demo-note">${ic("info",18)}<div><b>This is a demo.</b> Accounts and rulesets are saved only in this browser, so please don't use a real password.</div></div>
     <form id="authForm">
       <label class="lb" for="em">Email</label>
       <input class="field" id="em" type="email" required placeholder="you@example.com" autocomplete="email">
@@ -634,7 +727,7 @@ function bindAuth(){
     if(!S.rulesets.some(r=>r.owner==="Demo GM")) S.rulesets.push(demoRuleset("Demo GM"));
     if(!S.presets["demo@rulebook.app"]) S.presets["demo@rulebook.app"]=[{id:uid(),name:"Longsword",hit:"1d20+5",dmg:"1d8+3"},{id:uid(),name:"Fire Bolt",hit:"1d20+5",dmg:"1d10"},{id:uid(),name:"Stealth check",hit:"1d20+4",dmg:""}];
     save();go("home");});
-  $("#authForm")?.addEventListener("submit",e=>{e.preventDefault();
+  onSubmit("#authForm",()=>{
     const em=$("#em").value.trim().toLowerCase(),pw=$("#pw").value;
     if(V.authMode==="login"){
       const u=S.users[em];
@@ -645,7 +738,7 @@ function bindAuth(){
       if(S.users[em]){$("#aerr").textContent="An account already uses that email. Log in instead.";return;}
       V.pending={em,pw};V.authStep=2;render();$("#dn")?.focus();
     }});
-  $("#setupForm")?.addEventListener("submit",e=>{e.preventDefault();
+  onSubmit("#setupForm",()=>{
     const name=$("#dn").value.trim();if(!name)return;
     S.users[V.pending.em]={pw:V.pending.pw,name};S.user={email:V.pending.em,name};
     V.authStep=1;V.pending=null;save();go("home");});
@@ -746,7 +839,7 @@ function editPage(){
       <div class="actions" style="margin-top:10px"><button class="btn" data-saveov="${o.id}">Save change</button><button class="btn ghost" data-cancel>Cancel</button></div></div>`;
     return `<div class="rule"><header><h4>${esc(o.title)}</h4><span class="tag">${o.cat}</span>${mod?srcTag("Modified"):""}<span class="grow"></span>
       <button class="act" data-ov="${o.id}">${ic("pen",15)}Modify</button>${mod?`<button class="act" data-reset="${o.id}">Restore official</button>`:""}</header>
-      ${mod?`<div class="cmp"><div><small>Official 5e</small><p>${esc(o.text)}</p></div><div class="yours"><small>Your table</small><p>${esc(mod)}</p></div></div>`:`<p class="rtext">${esc(o.text)}</p>`}</div>`;
+      ${mod?(()=>{const d=HL?diffWords(o.text,mod):{official:esc(o.text),gm:esc(mod)};return `<div class="cmp"><div><small>Official 5e</small><p>${d.official}</p></div><div class="yours"><small>Your table</small><p>${d.gm}</p></div></div>`;})():`<p class="rtext">${esc(o.text)}</p>`}</div>`;
   }).join("");
   const cus=r.custom.map(c=>`<div class="rule"><header><h4>${esc(c.title)}</h4><span class="tag">${esc(c.cat)}</span>${srcTag("Custom")}<span class="grow"></span>
     <button class="act bad" data-delc="${c.id}">${ic("trash",15)}Remove</button></header><p class="rtext">${esc(c.text)}</p></div>`).join("");
@@ -762,6 +855,7 @@ function editPage(){
   </form>
   ${r.custom.length?`<h3>Your custom rules</h3>${cus}`:""}
   <h2>Official rules</h2>
+  ${Object.keys(r.overrides).length?`<div style="margin:-4px 0 8px">${hlRow({overrides:r.overrides,custom:[]},true)}</div>`:""}
   <p class="muted" style="margin-top:-6px">Modify any official rule for this ruleset. The original stays here if you want to restore it.</p>
   ${off}`;
 }
@@ -776,9 +870,11 @@ function rulesList(r){
   const chips=["All","Changed by GM","Official",...CATS].map(c=>`<button class="chip ${V.filter===c?"on":""}" data-filter="${c}" aria-pressed="${V.filter===c}">${c}</button>`).join("");
   const groups=CATS.map(cat=>{const items=list.filter(x=>x.cat===cat);if(!items.length)return"";
     return `<details class="grp" open><summary>${ic("chev",16,2.2).replace('class="i"','class="i chev"')}${cat}<span class="n">${items.length}</span></summary>
-      ${items.map(x=>`<article class="rule"><header><h4>${esc(x.title)}</h4>${srcTag(x.src)}</header><p class="rtext">${linkConds(esc(x.text))}</p>
-        ${x.src==="Modified"?`<details class="orig"><summary>See the official rule</summary><p>${linkConds(esc(x.orig))}</p></details>`:""}${rul(x.id)}</article>`).join("")}</details>`;}).join("");
-  return `<div class="toolbar"><div class="searchbox">${ic("search",18)}<input class="field" id="q" placeholder="Search rules" value="${esc(V.q)}" aria-label="Search rules"></div><div class="chips">${chips}</div></div>
+      ${items.map(x=>{const d=HL&&x.src==="Modified"?diffWords(x.orig,x.text):null;
+        const body=d?d.gm:HL&&x.src==="Custom"?markAll(x.text):esc(x.text), orig=d?d.official:esc(x.orig||"");
+        return `<article class="rule"><header><h4>${esc(x.title)}</h4>${srcTag(x.src)}</header><p class="rtext">${linkConds(body)}</p>
+        ${x.src==="Modified"?`<details class="orig"><summary>See the official rule</summary><p>${linkConds(orig)}</p></details>`:""}${rul(x.id)}</article>`;}).join("")}</details>`;}).join("");
+  return `<div class="toolbar"><div class="searchbox">${ic("search",18)}<input class="field" id="q" placeholder="Search rules" value="${esc(V.q)}" aria-label="Search rules"></div><div class="chips">${chips}</div>${hlRow(r,r.owner===me())}</div>
   ${groups||empty("search","No rules match","Clear the search or pick another filter.",`<button class="btn ghost" data-clear>Clear search and filters</button>`)}`;
 }
 
@@ -809,14 +905,15 @@ function joinPage(){
   return `${head("link","Join a campaign","Paste the invite link or code your GM sent you.")}
   <form class="panel" id="joinForm" style="margin-top:28px">
     <label class="lb" for="jl" style="margin-top:0">Invite link or code</label>
-    <input class="field" id="jl" required placeholder="https://rulebook.app/join/EMBER1">
+    <input class="field" id="jl" required placeholder="Invite link or code, like EMBER1" value="${esc(V.joinRaw)}">
     <div class="err">${esc(V.joinErr)}</div>
     <div class="row" style="margin-top:4px"><button class="btn">Find campaign</button><button type="button" class="btn ghost" data-go="player">Cancel</button></div>
   </form>
   ${r?`<div class="panel" style="flex-direction:row;gap:16px;align-items:flex-start;border-color:var(--acc)"><span class="lic" style="width:48px;height:48px">${ic("map",24)}</span>
     <div style="flex:1"><b style="font-size:20px">${esc(r.campaign)}</b>
     <p class="muted" style="margin:2px 0 0">Run by ${esc(r.owner)} using “${esc(r.name)}”, with ${plural(changes(r),"house rule")}.</p>
-    <div class="row"><button class="btn" data-confirmjoin="${r.id}">Add to my campaigns</button><button class="btn ghost" data-canceljoin>Not this one</button></div></div></div>`:""}`;
+    ${V.joinAlready?`<p style="margin:8px 0 0;font-weight:500">You're already in this campaign.</p><div class="row"><button class="btn" data-go="pview" data-id="${r.id}">Open campaign</button></div>`
+      :`<div class="row"><button class="btn" data-confirmjoin="${r.id}">Add to my campaigns</button><button class="btn ghost" data-canceljoin>Not this one</button></div>`}</div></div>`:""}`;
 }
 
 function pviewPage(){
@@ -928,7 +1025,7 @@ function modalHTML(){
   const role=m.type==="leave"?"pl":"gm";
   const wrap=inner=>`<div class="overlay" data-close data-role="${role}"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mh">${inner}</div></div>`;
   if(m.type==="share")return wrap(`<h3 id="mh">Share ${esc(r.campaign)}</h3>
-    <p class="muted" style="margin:0">Anyone with this link can join as a player and read the ruleset. They can't edit it.</p>
+    <p class="muted" style="margin:0">Anyone with this link can join as a player and read the ruleset. They can't edit it. While Rulebook is a demo, invites only work in this browser.</p>
     ${r.shareCode?`<div class="copyline"><input class="field" id="shareUrl" readonly value="${shareURL(r)}" aria-label="Share link"><button class="btn" data-copy>Copy link</button></div>
       <div class="access"><b>Players with access</b>${r.access.length?`<div class="people">${r.access.map(a=>`<span class="person"><i>${esc(a[0].toUpperCase())}</i>${esc(a)}</span>`).join("")}</div>`:'<p class="muted" style="margin:4px 0 0">Nobody has joined yet.</p>'}</div>
       <div class="row"><button class="btn ghost" data-regen="${r.id}">Generate new link</button><button class="btn ghost" data-closebtn>Done</button></div>`
@@ -946,11 +1043,16 @@ function render(){
   hexN=0;
   const root=$("#root");
   if(!S.user){root.innerHTML=authView();bindAuth();return;}
+  if(V.pendingJoin){const c=V.pendingJoin,r=S.rulesets.find(x=>x.shareCode===c);V.pendingJoin=null;
+    Object.assign(V,{view:"join",id:null,modal:null,joinRaw:c,joinFound:null,joinErr:""});
+    if(!r)V.joinErr="No campaign uses that invite link. Invites only work in the browser they were made in while Rulebook is a demo.";
+    else if(S.joined.includes(r.id)){V.view="pview";V.id=r.id;}
+    else V.joinFound=r;}
   const pages={home:homePage,gm:gmPage,newRuleset:newRulesetPage,edit:editPage,view:viewPage,player:playerPage,join:joinPage,pview:pviewPage,conds:condsPage};
   const role=roleOf(V.view);
   root.innerHTML=`<div class="app">${sidebar()}
     <div class="main" ${role?`data-role="${role}"`:""}><div class="topbar"><button class="iconbtn menu-btn" id="menu" aria-label="Open menu" aria-expanded="${V.sideOpen}">${ic("menu",20)}</button>${crumbs()}
-      <div class="tb-right"><button class="tb-dice" data-dice>${ic("dice",16)}Roll dice</button></div></div>
+      <div class="tb-right">${themeBtn()}<button class="tb-dice" data-dice>${ic("dice",16)}Roll dice</button></div></div>
     <div class="scroll">${cover(role)}<main class="page">${(pages[V.view]||homePage)()}</main></div></div></div>
     ${V.sideOpen?'<div class="scrim" data-scrim></div>':""}${tabbar(role)}${modalHTML()}`;
   const wasFresh=V.fresh;V.fresh=false;
@@ -975,6 +1077,7 @@ function bind(){
   on("[data-roll]",()=>{doRoll();V.focus="[data-roll]";render();});
   on("[data-clearrolls]",()=>{V.rolls=[];V.lastRoll=null;V.focus="[data-roll]";render();});
   on("[data-print]",()=>printRules());
+  document.querySelectorAll("#root [data-hl]").forEach(cb=>cb.addEventListener("change",()=>{HL=cb.checked;try{localStorage.setItem("rulebook-hl",HL?"on":"off");}catch(e){}V.focus="[data-hl]";render();}));
   on("[data-cond]",b=>{V.menu=null;V.modal={type:"cond",id:b.dataset.cond};render();document.querySelector("#root .overlay .iconbtn")?.focus();});
   const cq=$("#cq");if(cq)cq.addEventListener("input",()=>{V.cq=cq.value;render();const n=$("#cq");n.focus();n.setSelectionRange(n.value.length,n.value.length);});
   on("[data-preset]",b=>{rollPreset(b.dataset.preset);V.focus=`[data-preset="${b.dataset.preset}"]`;render();});
@@ -982,7 +1085,7 @@ function bind(){
   on("[data-delpreset]",b=>{S.presets[S.user.email]=myPresets().filter(p=>p.id!==b.dataset.delpreset);save();V.focus="[data-roll]";render();toast("Saved roll deleted");});
   on("[data-newpreset]",()=>{const e=trayExpr(),l=exprLabel(e,false);V.presetForm=true;V.presetErr="";V.presetDraft={name:"",hit:e.terms[0].sides===20?l:"",dmg:e.terms[0].sides===20?"":l};V.focus="#pn";render();});
   on("[data-cancelpreset]",()=>{V.presetForm=false;V.presetDraft=null;V.presetErr="";V.focus="[data-newpreset]";render();});
-  $("#presetForm")?.addEventListener("submit",e=>{e.preventDefault();
+  onSubmit("#presetForm",()=>{
     const name=$("#pn").value.trim(),hit=$("#ph").value.trim(),dmg=$("#pdm").value.trim();
     V.presetDraft={name,hit,dmg};V.presetErr="";
     const norm=str=>{const x=parseExpr(str);return x&&exprLabel(x,false)+(x.mode!=="normal"?" "+x.mode:"");};
@@ -995,7 +1098,7 @@ function bind(){
   on("[data-addruling]",()=>{V.rulingForm=true;V.focus="#rq";render();});
   on("[data-cancelruling]",()=>{V.rulingForm=false;render();});
   on("[data-delruling]",b=>{const r=byId(V.id);r.rulings=(r.rulings||[]).filter(x=>x.id!==b.dataset.delruling);save();render();toast("Ruling removed");});
-  $("#rulingForm")?.addEventListener("submit",e=>{e.preventDefault();const r=byId(V.id);
+  onSubmit("#rulingForm",()=>{const r=byId(V.id);
     r.rulings=r.rulings||[];r.rulings.unshift({id:uid(),date:new Date().toLocaleDateString("en-CA"),q:$("#rq").value.trim(),a:$("#ra").value.trim(),rule:$("#rr").value});
     V.rulingForm=false;save();render();toast("Ruling logged");});
   $("#logout")?.addEventListener("click",()=>{S.user=null;save();V.authMode="login";V.modal=null;render();});
@@ -1008,7 +1111,7 @@ function bind(){
   on("[data-clear]",()=>{V.filter="All";V.q="";render();});
   const q=$("#q");if(q)q.addEventListener("input",()=>{V.q=q.value;render();const n=$("#q");n.focus();n.setSelectionRange(n.value.length,n.value.length);});
 
-  $("#newForm")?.addEventListener("submit",e=>{e.preventDefault();
+  onSubmit("#newForm",()=>{
     const r={id:"rs-"+uid(),owner:me(),name:$("#nn").value.trim(),campaign:$("#nc").value.trim(),desc:$("#nd").value.trim(),base:$("#nb").value,overrides:{},custom:[],rulings:[],shareCode:null,access:[]};
     S.rulesets.push(r);save();toast("Ruleset created");go("edit",r.id);});
   on("[data-ov]",b=>{V.editing=b.dataset.ov;render();$("#ovText")?.focus();});
@@ -1016,15 +1119,18 @@ function bind(){
   on("[data-saveov]",b=>{const r=byId(V.id),id=b.dataset.saveov,t=$("#ovText").value.trim(),o=OFFICIAL.find(x=>x.id===id);
     if(!t||t===o.text)delete r.overrides[id];else r.overrides[id]=t;V.editing=null;save();render();toast("Change saved");});
   on("[data-reset]",b=>{delete byId(V.id).overrides[b.dataset.reset];save();render();toast("Official rule restored");});
-  $("#customForm")?.addEventListener("submit",e=>{e.preventDefault();
+  onSubmit("#customForm",()=>{
     byId(V.id).custom.push({id:uid(),title:$("#ct").value.trim(),cat:$("#cc").value,text:$("#cx").value.trim()});save();render();toast("Custom rule added");});
   on("[data-delc]",b=>{const r=byId(V.id);r.custom=r.custom.filter(c=>c.id!==b.dataset.delc);save();render();toast("Custom rule removed");});
 
-  $("#joinForm")?.addEventListener("submit",e=>{e.preventDefault();
-    const raw=$("#jl").value.trim(),c=(raw.split("/").filter(Boolean).pop()||"").toUpperCase(),r=S.rulesets.find(x=>x.shareCode===c);
-    V.joinFound=null;V.joinErr="";
-    if(!r)V.joinErr="No campaign uses that link. Check it with your GM, or try EMBER1.";
-    else if(S.joined.includes(r.id))V.joinErr="You're already in this campaign.";
+  onSubmit("#joinForm",()=>{
+    const raw=$("#jl").value.trim();let c="";
+    try{c=new URL(raw).searchParams.get("join")||"";}catch(e){}
+    if(!c)c=raw.split(/[\/=]/).filter(Boolean).pop()||"";
+    c=c.toUpperCase();V.joinRaw=raw;const r=S.rulesets.find(x=>x.shareCode===c);
+    V.joinFound=null;V.joinErr="";V.joinAlready=false;
+    if(!r)V.joinErr="No campaign uses that code. While Rulebook is a demo, an invite only works in the same browser where the GM made it, so a link from another device or browser won't work here. Try EMBER1 to see how joining works.";
+    else if(S.joined.includes(r.id)){V.joinFound=r;V.joinAlready=true;}
     else V.joinFound=r;
     render();if($("#jl"))$("#jl").value=raw;});
   on("[data-confirmjoin]",b=>{const r=byId(b.dataset.confirmjoin);S.joined.push(r.id);if(!r.access.includes(me()))r.access.push(me());save();toast("Added to your campaigns");go("pview",r.id);});
@@ -1040,6 +1146,7 @@ function bind(){
 document.addEventListener("click",e=>{if(V.menu&&!e.target.closest(".pop,[data-menu]")){V.menu=null;render();}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(V.menu){V.menu=null;render();}else if(V.modal){V.modal=null;render();}}});
 window.addEventListener("beforeprint",()=>document.querySelectorAll("details").forEach(d=>d.open=true));
+setTheme(curTheme(),false);
 render();
 </script>
 </body>
