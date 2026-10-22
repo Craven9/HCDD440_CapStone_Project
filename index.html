@@ -527,7 +527,7 @@ const uid=()=>Math.random().toString(36).slice(2,9);
 const code=()=>{const c="ABCDEFGHJKMNPQRSTUVWXYZ23456789";let s="";for(let i=0;i<6;i++)s+=c[Math.floor(Math.random()*c.length)];return s;};
 function seed(){
   return {user:null,users:{},joined:[],rulesets:[
-    {id:"rs-ember",owner:"Mara Voss",name:"Emberfall house rules",campaign:"Curse of the Emberfall",desc:"Grittier resting and deadlier crits for a survival campaign.",base:"D&D 5e (SRD)",
+    {id:"rs-ember",owner:"Tim Ross",name:"Emberfall house rules",campaign:"Curse of the Emberfall",desc:"Grittier resting and deadlier crits for a survival campaign.",base:"D&D 5e (SRD)",
      overrides:{long:"A long rest must be taken in a safe haven such as an inn or a warded camp. Anywhere else counts as a short rest.",crit:"On a natural 20, deal maximum damage for the dice, then roll them once more and add it."},
      custom:[{id:"c1",cat:"Homebrew",title:"Flasks of fire oil",text:"Throwing oil and lighting it takes one action instead of two. Burning creatures take 1d4 fire damage at the start of each turn."},
              {id:"c2",cat:"Resting",title:"Exhaustion from cold",text:"Each night spent in the open without a fire requires a DC 12 Constitution save. On a failure, gain one level of exhaustion."}],
