@@ -90,6 +90,20 @@ label.lb{font-size:14px;font-weight:500;color:var(--muted);margin-top:10px}
 .cover{position:relative;height:170px;background:var(--acc-soft);color:var(--acc);overflow:hidden;flex:none}
 .cover svg{position:absolute;inset:0}
 .cover::after{content:"";position:absolute;inset:auto 0 0 0;height:60px;background:linear-gradient(to bottom,transparent,var(--acc-soft))}
+.cover.photo{height:240px;background:var(--raised)}
+.cover.photo::after{display:none}
+.cover.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.cover-ctl{position:absolute;right:16px;bottom:14px;z-index:2;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.cbtn{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:7px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:14.5px;font-weight:500;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.cbtn:hover{background:var(--raised)}
+.cbtn:focus-within{outline:2px solid var(--acc);outline-offset:2px}
+.cbtn.bad{color:var(--danger)}
+.cover-file{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.repo{position:relative;z-index:3;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;background:var(--surface);border-top:1px solid var(--line);font-size:15px}
+.repo input[type=range]{flex:1;min-width:140px;accent-color:var(--acc)}
+.cover.busy::before{content:"Preparing photo…";position:absolute;inset:0;z-index:4;display:grid;place-items:center;background:rgba(0,0,0,.45);color:#fff;font-weight:700}
+.lic.thumb{overflow:hidden;padding:0}
+.lic.thumb img{width:100%;height:100%;object-fit:cover;display:block}
 
 /* ---------- Login ---------- */
 .auth{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);height:100%}
@@ -184,6 +198,23 @@ button.crumb:hover{background:var(--hover);color:var(--ink)}
 .addrow{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;border-top:1px solid var(--line);padding:12px 16px;color:var(--muted);font-size:15.5px;border-radius:0 0 12px 12px}
 .addrow:hover{background:var(--raised);color:var(--acc)}
 
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.rcard{position:relative;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;background:var(--surface);overflow:visible}
+.rcard:hover{border-color:var(--acc);box-shadow:0 8px 24px var(--shadow)}
+.rc-open{display:flex;flex-direction:column;text-align:left;background:none;border:0;padding:0;border-radius:14px;color:inherit;flex:1}
+.rc-cover{position:relative;height:150px;width:100%;border-radius:13px 13px 0 0;overflow:hidden;background:var(--acc-soft);color:var(--acc)}
+.rc-cover svg{position:absolute;inset:0}
+.rc-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.rc-body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.rc-body b{font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rc-body>span{color:var(--muted);font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rc-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.rcard>.cbtn{position:absolute;top:10px;right:10px;padding:6px}
+.rcard .pop{top:48px;right:10px}
+.rcard.add{align-items:center;justify-content:center;min-height:240px;border-style:dashed;color:var(--muted);gap:10px;cursor:pointer;font-size:16px;font-weight:500}
+.rcard.add .art{width:56px;height:56px;border-radius:50%;background:var(--acc-soft);color:var(--acc);display:grid;place-items:center}
+.rcard.add:hover{color:var(--acc)}
+.sec-tools{display:flex;justify-content:flex-end;margin:6px 0 -6px}
 .empty{display:flex;flex-direction:column;align-items:center;text-align:center;padding:34px 20px;gap:8px}
 .empty .art{width:72px;height:72px;border-radius:50%;background:var(--acc-soft);color:var(--acc);display:grid;place-items:center;margin-bottom:4px}
 .empty b{font-size:18px}
@@ -202,6 +233,9 @@ button.crumb:hover{background:var(--hover);color:var(--ink)}
 
 /* ---------- Rules ---------- */
 .toolbar{display:flex;flex-direction:column;gap:12px;margin:28px 0 4px}
+.search-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.search-row .searchbox{flex:1;min-width:220px}
+.search-row .chips{flex:none}
 .searchbox{position:relative}
 .searchbox .i{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--faint)}
 .searchbox .field{padding-left:40px}
@@ -209,12 +243,18 @@ button.crumb:hover{background:var(--hover);color:var(--ink)}
 .chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:3px 13px;font-size:14.5px;color:var(--muted)}
 .chip:hover{border-color:var(--acc);color:var(--acc)}
 .chip.on{background:var(--acc);border-color:var(--acc);color:var(--on-acc);font-weight:700}
-.grp{margin-top:18px}
-.grp>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:6px 0;font-size:20px;font-weight:800;border-bottom:2px solid var(--ink)}
+.grp{margin-top:10px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.grp[open]{border-color:color-mix(in srgb,var(--acc) 35%,var(--line))}
+.grp>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:13px 16px;font-size:18px;font-weight:800;border-radius:11px;background:var(--raised)}
+.grp>summary:hover{background:var(--hover)}
+.grp[open]>summary{border-radius:11px 11px 0 0;border-bottom:1px solid var(--line)}
+.grp>.rule,.grp>.edit-box{margin-left:16px;margin-right:16px}
+.grp>.rule:last-child{border-bottom:0}
 .grp>summary::-webkit-details-marker{display:none}
 .grp>summary .chev{transition:transform .15s;color:var(--muted)}
 .grp[open]>summary .chev{transform:rotate(90deg)}
 .grp>summary .n{font-weight:500;color:var(--faint);font-size:16px}
+.chg-pill{margin-left:auto;background:var(--hl);color:var(--hl-ink);font-size:13.5px;font-weight:700;padding:2px 10px;border-radius:999px;white-space:nowrap;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .rule{padding:16px 0;border-bottom:1px solid var(--line)}
 .rule header{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .rule h4{margin:0;font-size:18px;font-weight:800}
@@ -363,6 +403,10 @@ html.theme-anim *,html.theme-anim *::before,html.theme-anim *::after{transition:
   .lede{font-size:16.5px}
   .page h2{flex-wrap:wrap;font-size:19px}
   .cover{height:110px}
+  .cover.photo{height:170px}
+  .cover-ctl{right:10px;bottom:10px}
+  .cbtn .cl2{display:none}
+  .cbtn{padding:8px 10px}
   .choices,.cmp,.two,.cgrid{grid-template-columns:1fr}
   .lmeta{display:none}
   .lopen{padding:12px 4px 12px 12px;gap:12px}
@@ -370,12 +414,13 @@ html.theme-anim *,html.theme-anim *::before,html.theme-anim *::after{transition:
   .pop button{padding:12px}
   .act{padding:8px 12px}
   .chip{padding:6px 14px}
-  .chips{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px;padding:0 16px 4px;scrollbar-width:none}
+  .search-row .searchbox{min-width:100%}
   .chips::-webkit-scrollbar{display:none}
   .chip{flex:none}
   .rtext{font-size:17.5px}
   .btn{padding:10px 16px}
-  .actions .btn{flex:1;justify-content:center}
+  .actions .btn{flex:1 1 0;justify-content:center;white-space:nowrap;padding:10px 10px;font-size:14.5px}
+  .actions .btn:not(.ghost){flex-basis:100%}
   .panel{padding:16px}
   .props{gap:4px 16px}
   .copyline{flex-direction:column}
@@ -403,7 +448,10 @@ html.theme-anim *,html.theme-anim *::before,html.theme-anim *::after{transition:
   .props{margin:6pt 0 10pt;font-size:10pt}
   .ph-head{border-bottom:2pt solid #000;padding-bottom:6pt;margin-bottom:6pt;font-size:9.5pt;color:#444;display:flex!important;justify-content:space-between;gap:12pt}
   .grp{margin-top:10pt;break-inside:auto}
-  .grp>summary{font-size:13pt;border-bottom:1.5pt solid #000;break-after:avoid}
+  .grp{border:0!important;background:none!important}
+  .grp>summary{font-size:13pt;border:0;border-bottom:1.5pt solid #000;border-radius:0!important;background:none!important;padding:0 0 2pt;break-after:avoid}
+  .grp>.rule{margin-left:0;margin-right:0}
+  .chg-pill{background:#fde68a!important;color:#000!important;font-size:9pt}
   .grp>summary .chev{display:none}
   .rule{padding:6pt 0;break-inside:avoid;border-bottom:.5pt solid #bbb}
   .rule h4{font-size:11pt}
@@ -458,6 +506,8 @@ const P={
   gavel:"M13.5 4.5l6 6 M10.5 7.5l6 6 M12 6l-5 5 6 6 5-5 M9.5 14.5L3.5 20.5 M13 21h8",
   sun:"M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M12 2.5v2 M12 19.5v2 M4.6 4.6l1.4 1.4 M18 18l1.4 1.4 M2.5 12h2 M19.5 12h2 M4.6 19.4L6 18 M18 6l1.4-1.4",
   moon:"M20 14.5A8.5 8.5 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z",
+  image:"M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z M3 16l5-5 4 4 3-3 6 6 M15.5 9.5h.01",
+  move:"M12 3v18 M8 7l4-4 4 4 M8 17l4 4 4-4",
   users:"M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5 M16 4.5a3.5 3.5 0 0 1 0 6.5 M18 14.8c1.8.7 3 2.5 3 5.2"
 };
 const ic=(n,s=18,w=1.8)=>`<svg class="i" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${n==="dots"?3.2:n==="dice"?Math.max(w,2.2):w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${P[n]}"/></svg>`;
@@ -477,7 +527,47 @@ function hex(cells=[]){
 const GM_CELLS=[[13,0,1,.12],[13,1,0,.18],[14,1,1,.18],[14,1,0,.26],[15,1,1,.4],[17,0,0,.1],[18,1,1,.14]];
 const PL_CELLS=[[11,1,1,.14],[12,0,0,.2],[12,1,1,.28],[13,0,1,.14],[13,1,0,.4],[16,0,1,.1],[17,1,0,.12]];
 const HOME_CELLS=[[14,0,1,.14],[15,1,0,.22],[15,1,1,.12],[16,0,0,.1]];
-const cover=role=>`<div class="cover">${hex(role==="gm"?GM_CELLS:role==="pl"?PL_CELLS:HOME_CELLS)}</div>`;
+// Each ruleset gets its own default battle-map: shaded hexes placed from its id
+function seededCells(id,base=10,spread=5){
+  let h=2166136261;for(const ch of String(id)){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)>>>0;}
+  const rnd=()=>{h^=h<<13;h>>>=0;h^=h>>>17;h^=h<<5;h>>>=0;return h/4294967296;};
+  const cells=[],c0=base+Math.floor(rnd()*spread);
+  for(let k=0;k<7;k++)cells.push([c0+Math.floor(rnd()*8),Math.floor(rnd()*2),rnd()<.5?1:0,+(.1+rnd()*.3).toFixed(2)]);
+  return cells;
+}
+function cover(role,r){
+  if(r&&r.cover&&r.cover.src)return `<div class="cover photo"><img src="${r.cover.src}" alt="Cover photo for ${esc(r.campaign)}" style="object-position:50% ${r.cover.y??50}%"></div>`;
+  return `<div class="cover">${hex(r?seededCells(r.id):role==="gm"?GM_CELLS:role==="pl"?PL_CELLS:HOME_CELLS)}</div>`;
+}
+function coverControls(r){
+  if(V.repo)return `<div class="repo no-print" role="group" aria-label="Adjust cover photo position">${ic("move",18)}<label for="repoY">Move photo up or down</label>
+    <input type="range" id="repoY" min="0" max="100" value="${r.cover.y??50}"><button class="btn" data-repodone>Done</button><button class="btn ghost" data-repocancel>Cancel</button></div>`;
+  return `<div class="cover-ctl no-print">
+    <label class="cbtn">${ic("image",16)}<span class="cl2">${r.cover?"Change cover":"Add cover photo"}</span>
+      <input type="file" class="cover-file" id="coverFile" accept="image/jpeg,image/png,.jpg,.jpeg,.png" aria-label="${r.cover?"Change cover photo":"Upload a cover photo"}"></label>
+    ${r.cover?`<button class="cbtn" data-repo aria-label="Reposition cover photo">${ic("move",16)}<span class="cl2">Reposition</span></button>
+      <button class="cbtn bad" data-coverremove aria-label="Remove cover photo">${ic("trash",16)}<span class="cl2">Remove</span></button>`:""}
+  </div>`;
+}
+const thumb=(r,icon)=>r.cover&&r.cover.src?`<span class="lic thumb"><img src="${r.cover.src}" alt="" style="object-position:50% ${r.cover.y??50}%"></span>`:`<span class="lic">${ic(icon,18)}</span>`;
+// Shrink and compress an uploaded photo so it fits in browser storage
+function prepareCover(file){
+  return new Promise((resolve,reject)=>{
+    if(!/^image\/(jpeg|png)$/.test(file.type)&&!/\.(jpe?g|png)$/i.test(file.name))return reject("type");
+    if(file.size>25*1024*1024)return reject("big");
+    const url=URL.createObjectURL(file),img=new Image();
+    img.onload=()=>{URL.revokeObjectURL(url);
+      let w=img.naturalWidth,h=img.naturalHeight;const scale=Math.min(1,1600/w,1600/h);w=Math.round(w*scale);h=Math.round(h*scale);
+      const c=document.createElement("canvas");c.width=w;c.height=h;const g=c.getContext("2d");
+      g.fillStyle="#fff";g.fillRect(0,0,w,h);g.drawImage(img,0,0,w,h);
+      let q=.82,out=c.toDataURL("image/jpeg",q);
+      while(out.length>450000&&q>.45){q-=.08;out=c.toDataURL("image/jpeg",q);}
+      if(out.length>450000){const c2=document.createElement("canvas");c2.width=Math.round(w*.6);c2.height=Math.round(h*.6);c2.getContext("2d").drawImage(c,0,0,c2.width,c2.height);out=c2.toDataURL("image/jpeg",.7);}
+      resolve(out);};
+    img.onerror=()=>{URL.revokeObjectURL(url);reject("read");};
+    img.src=url;
+  });
+}
 
 /* ---------- Official D&D 5e rules ---------- */
 const OFFICIAL = [
@@ -527,7 +617,7 @@ const uid=()=>Math.random().toString(36).slice(2,9);
 const code=()=>{const c="ABCDEFGHJKMNPQRSTUVWXYZ23456789";let s="";for(let i=0;i<6;i++)s+=c[Math.floor(Math.random()*c.length)];return s;};
 function seed(){
   return {user:null,users:{},joined:[],rulesets:[
-    {id:"rs-ember",owner:"Tim Ross",name:"Emberfall house rules",campaign:"Curse of the Emberfall",desc:"Grittier resting and deadlier crits for a survival campaign.",base:"D&D 5e (SRD)",
+    {id:"rs-ember",owner:"Mara Voss",name:"Emberfall house rules",campaign:"Curse of the Emberfall",desc:"Grittier resting and deadlier crits for a survival campaign.",base:"D&D 5e (SRD)",
      overrides:{long:"A long rest must be taken in a safe haven such as an inn or a warded camp. Anywhere else counts as a short rest.",crit:"On a natural 20, deal maximum damage for the dice, then roll them once more and add it."},
      custom:[{id:"c1",cat:"Homebrew",title:"Flasks of fire oil",text:"Throwing oil and lighting it takes one action instead of two. Burning creatures take 1d4 fire damage at the start of each turn."},
              {id:"c2",cat:"Resting",title:"Exhaustion from cold",text:"Each night spent in the open without a fire requires a DC 12 Constitution save. On a failure, gain one level of exhaustion."}],
@@ -545,11 +635,11 @@ let S;
 try{S=JSON.parse(localStorage.getItem("rulebook-v1"))||seed();}catch(e){S=seed();}
 S.presets=S.presets||{};
 S.rulesets.forEach(r=>{if(!r.rulings)r.rulings=r.id==="rs-ember"?EMBER_RULINGS.map(x=>({...x})):[];});
-function save(){try{localStorage.setItem("rulebook-v1",JSON.stringify(S));}catch(e){}}
+function save(){try{localStorage.setItem("rulebook-v1",JSON.stringify(S));return true;}catch(e){return false;}}
 
 const joinParam=(new URLSearchParams(location.search).get("join")||"").trim().toUpperCase();
 if(joinParam){try{history.replaceState(null,"",siteURL());}catch(e){}}
-let V={pendingJoin:joinParam||null,joinRaw:"",view:"home",id:null,authMode:"login",authStep:1,pending:null,filter:"All",q:"",editing:null,modal:null,sideOpen:false,joinFound:null,joinErr:"",menu:null,dice:{n:1,sides:20,mod:0,mode:"normal"},rolls:[],lastRoll:null,fresh:false,focus:null,cq:"",rulingForm:false,presetForm:false,presetDraft:null,presetErr:""};
+let V={openGroups:new Set(),pendingJoin:joinParam||null,joinRaw:"",view:"home",id:null,authMode:"login",authStep:1,pending:null,filter:"All",q:"",editing:null,modal:null,sideOpen:false,joinFound:null,joinErr:"",menu:null,dice:{n:1,sides:20,mod:0,mode:"normal"},rolls:[],lastRoll:null,fresh:false,focus:null,cq:"",rulingForm:false,presetForm:false,presetDraft:null,presetErr:""};
 
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -563,7 +653,7 @@ const plural=(n,w)=>`${n} ${w}${n===1?"":"s"}`;
 const roleOf=v=>["gm","newRuleset","edit","view"].includes(v)?"gm":["player","join","pview"].includes(v)?"pl":"";
 
 function toast(msg){const t=document.createElement("div");t.className="toast";t.setAttribute("role","status");t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),1900);}
-function go(view,id=null){Object.assign(V,{edit:null,joinAlready:false,joinRaw:"",view,id,editing:null,sideOpen:false,filter:"All",q:"",joinFound:null,joinErr:"",menu:null,modal:null,cq:"",rulingForm:false});render();$(".scroll")?.scrollTo(0,0);}
+function go(view,id=null){if(id!==V.id)V.openGroups=new Set();Object.assign(V,{repo:false,edit:null,joinAlready:false,joinRaw:"",view,id,editing:null,sideOpen:false,filter:"All",q:"",joinFound:null,joinErr:"",menu:null,modal:null,cq:"",rulingForm:false});render();$(".scroll")?.scrollTo(0,0);}
 
 function rulesFor(r){
   const list=OFFICIAL.map(o=>({...o,src:r.overrides[o.id]?"Modified":"Official",text:r.overrides[o.id]||o.text,orig:o.text}));
@@ -807,17 +897,18 @@ function homePage(){
 
 function gmPage(){
   const rs=mine(),camp=rs.filter(r=>r.shareCode);
-  const rows=rs.map(r=>`<div class="lrow"><button class="lopen" data-go="view" data-id="${r.id}">
-      <span class="lic">${ic("scroll",18)}</span><span class="lmain"><b>${esc(r.name)}</b><span>${esc(r.campaign)}</span></span>
-      <span class="lmeta"><span class="tag">${plural(changes(r),"change")}</span>${r.shareCode?'<span class="tag off">Shared</span>':""}</span></button>
-    <button class="iconbtn" data-menu="${r.id}" aria-label="More actions for ${esc(r.name)}" aria-expanded="${V.menu===r.id}">${ic("dots",18)}</button>
+  const rows=rs.map(r=>`<div class="rcard"><button class="rc-open" data-go="view" data-id="${r.id}">
+      <span class="rc-cover">${r.cover&&r.cover.src?`<img src="${r.cover.src}" alt="" style="object-position:50% ${r.cover.y??50}%">`:hex(seededCells(r.id,1,2))}</span>
+      <span class="rc-body"><b>${esc(r.name)}</b><span>${esc(r.campaign)}</span>
+      <span class="rc-tags"><span class="tag">${plural(changes(r),"change")}</span>${r.shareCode?'<span class="tag off">Shared</span>':""}</span></span></button>
+    <button class="cbtn" data-menu="${r.id}" aria-label="More actions for ${esc(r.name)}" aria-expanded="${V.menu===r.id}">${ic("dots",18)}</button>
     ${rowMenu(r.id,[["View rules","eye",`data-go="view" data-id="${r.id}"`],["Edit","pen",`data-go="edit" data-id="${r.id}"`],["Share","link",`data-share="${r.id}"`],["Delete","trash",`data-del="${r.id}"`,1]])}</div>`).join("");
   const crow=camp.map(r=>`<div class="lrow"><button class="lopen" data-share="${r.id}">
-      <span class="lic">${ic("map",18)}</span><span class="lmain"><b>${esc(r.campaign)}</b><span>${r.access.length?esc(r.access.join(", ")):"No players yet"}</span></span>
+      ${thumb(r,"map")}<span class="lmain"><b>${esc(r.campaign)}</b><span>${r.access.length?esc(r.access.join(", ")):"No players yet"}</span></span>
       <span class="lmeta"><span class="tag">${plural(r.access.length,"player")}</span></span></button></div>`).join("");
   return `${head("book","GM dashboard","Your rulesets start from the official D&D 5e rules. Change what you like and share the result with your table.")}
   <h2>My rulesets<span class="grow"></span><button class="btn" data-go="newRuleset">${ic("plus",16,2.2)}New ruleset</button></h2>
-  ${rs.length?`<div class="list">${rows}<button class="addrow" data-go="newRuleset">${ic("plus",16)}New ruleset</button></div>`
+  ${rs.length?`<div class="cards">${rows}<button class="rcard add" data-go="newRuleset"><span class="art">${ic("plus",26,2)}</span>New ruleset</button></div>`
     :`<div class="list">${empty("scroll","No rulesets yet","Create one to start writing house rules on top of D&D 5e.",`<button class="btn" data-go="newRuleset">${ic("plus",16,2.2)}Create your first ruleset</button>`)}</div>`}
   <h2>My campaigns</h2>
   ${camp.length?`<div class="list">${crow}</div>`:`<div class="list">${empty("link","No shared campaigns yet","A campaign appears here once you share a ruleset with your players.")}</div>`}`;
@@ -874,15 +965,17 @@ function rulesList(r,gm=false){
   else if(f==="Changed by GM")list=list.filter(x=>x.src!=="Official");
   else if(CATS.includes(f))list=list.filter(x=>x.cat===f);
   if(q)list=list.filter(x=>(x.title+" "+x.text).toLowerCase().includes(q));
-  const chips=["All","Changed by GM","Official",...CATS].map(c=>`<button class="chip ${V.filter===c?"on":""}" data-filter="${c}" aria-pressed="${V.filter===c}">${c}</button>`).join("");
+  const chips=["All","Changed by GM"].map(c=>`<button class="chip ${V.filter===c?"on":""}" data-filter="${c}" aria-pressed="${V.filter===c}">${c}</button>`).join("");
   const groups=CATS.map(cat=>{const items=list.filter(x=>x.cat===cat);if(!items.length)return"";
-    return `<details class="grp" open><summary>${ic("chev",16,2.2).replace('class="i"','class="i chev"')}${cat}<span class="n">${items.length}</span></summary>
+    const open=V.q.trim()||V.filter!=="All"||V.openGroups.has(cat);
+    return `<details class="grp" data-grp="${cat}" ${open?"open":""}><summary>${ic("chev",16,2.2).replace('class="i"','class="i chev"')}${cat}<span class="n">${items.length}</span>${(()=>{const c=items.filter(x=>x.src!=="Official").length;return c?`<span class="chg-pill">${c} changed</span>`:"";})()}</summary>
       ${items.map(x=>{const d=HL&&x.src==="Modified"?diffWords(x.orig,x.text):null;
         const body=d?d.gm:HL&&x.src==="Custom"?markAll(x.text):esc(x.text), orig=d?d.official:esc(x.orig||"");
         if(gm&&isEditing("rule",x.id))return ruleEditor(r,x);
         return `<article class="rule"><header><h4>${esc(x.title)}</h4>${srcTag(x.src)}${gm?`<span class="grow"></span>${editBtn(`data-editrule="${x.id}"`,x.title)}`:""}</header><p class="rtext">${linkConds(body)}</p>
         ${x.src==="Modified"?`<details class="orig"><summary>See the official rule</summary><p>${linkConds(orig)}</p></details>`:""}${rul(x.id)}</article>`;}).join("")}</details>`;}).join("");
-  return `<div class="toolbar"><div class="searchbox">${ic("search",18)}<input class="field" id="q" placeholder="Search rules" value="${esc(V.q)}" aria-label="Search rules"></div><div class="chips">${chips}</div>${hlRow(r,r.owner===me())}</div>
+  return `<div class="toolbar"><div class="search-row"><div class="searchbox">${ic("search",18)}<input class="field" id="q" placeholder="Search rules" value="${esc(V.q)}" aria-label="Search rules"></div><div class="chips" role="group" aria-label="Show">${chips}</div></div>${hlRow(r,r.owner===me())}</div>
+  ${!V.q.trim()&&V.filter==="All"?`<div class="sec-tools no-print"><button class="act" data-allgrp="${V.openGroups.size?"close":"open"}">${ic("chev",15,2.2).replace('<svg','<svg style="transform:rotate('+(V.openGroups.size?-90:90)+'deg)"')}${V.openGroups.size?"Collapse all":"Expand all"}</button></div>`:""}
   ${groups||empty("search","No rules match","Clear the search or pick another filter.",`<button class="btn ghost" data-clear>Clear search and filters</button>`)}`;
 }
 
@@ -892,19 +985,20 @@ function viewPage(){
   return `${head("scroll",r.name,esc(r.desc))}
   <div class="note">${ic("book",20)}<div>${plural(off,"official rule")} unchanged, ${Object.keys(r.overrides).length} modified, and ${plural(r.custom.length,"custom rule")}.</div></div>
   <div class="actions"><button class="btn" data-go="edit" data-id="${r.id}">${ic("pen",16)}Edit ruleset</button><button class="btn ghost" data-share="${r.id}">${ic("link",16)}Share</button><button class="btn ghost" data-print>${ic("print",16)}Print rules</button></div>
-  ${printHead(r)}${rulingsSection(r,true)}<h2>Rules</h2>${rulesList(r,true)}`;
+  ${printHead(r)}<h2>Rules</h2>${rulesList(r,true)}${rulingsSection(r,true)}`;
 }
 
 function playerPage(){
   const js=S.joined.map(byId).filter(Boolean);
-  const rows=js.map(r=>`<div class="lrow"><button class="lopen" data-go="pview" data-id="${r.id}">
-      <span class="lic">${ic("map",18)}</span><span class="lmain"><b>${esc(r.campaign)}</b><span>Run by ${esc(r.owner)}</span></span>
-      <span class="lmeta"><span class="tag">${plural(changes(r),"house rule")}</span></span></button>
-    <button class="iconbtn" data-menu="${r.id}" aria-label="More actions for ${esc(r.campaign)}" aria-expanded="${V.menu===r.id}">${ic("dots",18)}</button>
+  const rows=js.map(r=>`<div class="rcard"><button class="rc-open" data-go="pview" data-id="${r.id}">
+      <span class="rc-cover">${r.cover&&r.cover.src?`<img src="${r.cover.src}" alt="" style="object-position:50% ${r.cover.y??50}%">`:hex(seededCells(r.id,1,2))}</span>
+      <span class="rc-body"><b>${esc(r.campaign)}</b><span>Run by ${esc(r.owner)}</span>
+      <span class="rc-tags"><span class="tag">${plural(changes(r),"house rule")}</span>${(r.rulings||[]).length?`<span class="tag">${plural(r.rulings.length,"ruling")}</span>`:""}</span></span></button>
+    <button class="cbtn" data-menu="${r.id}" aria-label="More actions for ${esc(r.campaign)}" aria-expanded="${V.menu===r.id}">${ic("dots",18)}</button>
     ${rowMenu(r.id,[["View rules","eye",`data-go="pview" data-id="${r.id}"`],["Leave campaign","door",`data-leave="${r.id}"`,1]])}</div>`).join("");
   return `${head("sword","Player dashboard","Every campaign you've joined, with your GM's rules ready to look up.")}
   <h2>My campaigns<span class="grow"></span><button class="btn" data-go="join">${ic("link",16)}Join a campaign</button></h2>
-  ${js.length?`<div class="list">${rows}<button class="addrow" data-go="join">${ic("plus",16)}Join with an invite link</button></div>`
+  ${js.length?`<div class="cards">${rows}<button class="rcard add" data-go="join"><span class="art">${ic("link",24,2)}</span>Join with an invite link</button></div>`
     :`<div class="list">${empty("map","You haven't joined a campaign yet","Ask your GM for an invite link, or try the sample code EMBER1.",`<button class="btn" data-go="join">${ic("link",16)}Join a campaign</button>`)}</div>`}`;
 }
 
@@ -930,7 +1024,7 @@ function pviewPage(){
   <dl class="props"><dt>Game master</dt><dd>${esc(r.owner)}</dd><dt>Ruleset</dt><dd>${esc(r.name)}</dd><dt>Base system</dt><dd><span class="tag">${esc(r.base)}</span></dd></dl>
   ${r.desc?`<div class="note">${ic("info",20)}<div>${esc(r.desc)}</div></div>`:""}
   <div class="actions"><button class="btn ghost" data-print>${ic("print",16)}Print rules</button><button class="btn ghost" data-dice>${ic("dice",16)}Roll dice</button><button class="btn ghost" data-go="conds">${ic("shield",16)}Conditions</button></div>
-  ${printHead(r)}${rulingsSection(r,false)}<h2>Rules</h2>${rulesList(r)}
+  ${printHead(r)}<h2>Rules</h2>${rulesList(r)}${rulingsSection(r,false)}
   <div class="actions" style="margin-top:40px"><button class="btn ghost" data-leave="${r.id}">${ic("door",16)}Leave campaign</button></div>`;
 }
 function condCard(c){
@@ -995,7 +1089,7 @@ function printHead(r){
 }
 function printRules(){
   if(V.filter!=="All"||V.q){V.filter="All";V.q="";render();}
-  document.querySelectorAll("details").forEach(d=>d.open=true);
+  V.printing=true;document.querySelectorAll("details").forEach(d=>d.open=true);
   setTimeout(()=>window.print(),50);
 }
 function notFound(){return `${head("info","Page not found","This ruleset was removed. Go back to your dashboard.")}`;}
@@ -1084,13 +1178,14 @@ function render(){
   root.innerHTML=`<div class="app">${sidebar()}
     <div class="main" ${role?`data-role="${role}"`:""}><div class="topbar"><button class="iconbtn menu-btn" id="menu" aria-label="Open menu" aria-expanded="${V.sideOpen}">${ic("menu",20)}</button>${crumbs()}
       <div class="tb-right">${themeBtn()}<button class="tb-dice" data-dice>${ic("dice",16)}Roll dice</button></div></div>
-    <div class="scroll">${cover(role)}<main class="page">${(pages[V.view]||homePage)()}</main></div></div></div>
+    <div class="scroll"><div style="position:relative">${(()=>{const cr=coverRuleset(),ctl=cr&&cr.owner===me()&&["view","edit"].includes(V.view)?coverControls(cr):"";return V.repo?ctl+cover(role,cr):cover(role,cr)+ctl;})()}</div><main class="page">${(pages[V.view]||homePage)()}</main></div></div></div>
     ${V.sideOpen?'<div class="scrim" data-scrim></div>':""}${tabbar(role)}${modalHTML()}`;
   const wasFresh=V.fresh;V.fresh=false;
   bind();
   if(V.focus){document.querySelector("#root "+V.focus)?.focus({preventScroll:true});V.focus=null;}
   if(wasFresh)document.querySelector("#root .dres")?.scrollIntoView({block:"nearest"});
 }
+function coverRuleset(){return ["view","edit","pview"].includes(V.view)?byId(V.id):null;}
 function tabbar(role){
   const t=(go,icon,label,on,r)=>`<button data-go="${go}" ${r?`data-role="${r}"`:""} class="${on?"on":""}" ${on?'aria-current="page"':""}>${ic(icon,22)}<span>${label}</span></button>`;
   return `<nav class="tabbar" aria-label="Quick navigation">${t("home","home","Home",V.view==="home")}${t("gm","book","GM",role==="gm","gm")}
@@ -1108,6 +1203,27 @@ function bind(){
   on("[data-roll]",()=>{doRoll();V.focus="[data-roll]";render();});
   on("[data-clearrolls]",()=>{V.rolls=[];V.lastRoll=null;V.focus="[data-roll]";render();});
   on("[data-print]",()=>printRules());
+  document.querySelectorAll("#root details.grp").forEach(d=>d.addEventListener("toggle",()=>{
+    if(V.printing||V.q.trim()||V.filter!=="All")return;
+    const was=V.openGroups.size>0;d.open?V.openGroups.add(d.dataset.grp):V.openGroups.delete(d.dataset.grp);
+    if(was!==(V.openGroups.size>0)){const sc=document.querySelector("#root .scroll")?.scrollTop;render();const el=document.querySelector("#root .scroll");if(el&&sc!=null)el.scrollTop=sc;}}));
+  on("[data-allgrp]",b=>{V.openGroups=b.dataset.allgrp==="open"?new Set(CATS):new Set();V.focus="[data-allgrp]";render();});
+  $("#coverFile")?.addEventListener("change",async e=>{
+    const f=e.target.files&&e.target.files[0],r=coverRuleset();if(!f||!r)return;
+    const box=document.querySelector("#root .cover");box?.classList.add("busy");
+    try{
+      const src=await prepareCover(f),prev=r.cover;r.cover={src,y:50};
+      if(!save()){r.cover=prev;save();render();toast("That photo is too big to save in this demo. Try a smaller photo.");return;}
+      V.repo=true;render();toast("Cover photo added. Drag the slider to frame it.");document.querySelector("#repoY")?.focus();
+    }catch(err){box?.classList.remove("busy");
+      toast(err==="type"?"Choose a JPG or PNG photo.":err==="big"?"That file is over 25 MB. Choose a smaller photo.":"Couldn't read that photo. Try saving it as a JPG first.");}
+  });
+  on("[data-repo]",()=>{V.repo=true;V.repoStart=coverRuleset().cover.y??50;render();document.querySelector("#repoY")?.focus();});
+  const ry=$("#repoY");if(ry){if(V.repoStart==null)V.repoStart=coverRuleset().cover.y??50;
+    ry.addEventListener("input",()=>{const im=document.querySelector("#root .cover.photo img");if(im)im.style.objectPosition=`50% ${ry.value}%`;});}
+  on("[data-repodone]",()=>{const r=coverRuleset();r.cover.y=+$("#repoY").value;V.repo=false;V.repoStart=null;save();render();toast("Cover saved");});
+  on("[data-repocancel]",()=>{V.repo=false;V.repoStart=null;render();});
+  on("[data-coverremove]",()=>{const r=coverRuleset();r.cover=null;V.repo=false;save();render();toast("Cover photo removed");});
   document.querySelectorAll("#root [data-hl]").forEach(cb=>cb.addEventListener("change",()=>{HL=cb.checked;try{localStorage.setItem("rulebook-hl",HL?"on":"off");}catch(e){}V.focus="[data-hl]";render();}));
   on("[data-cond]",b=>{V.menu=null;V.modal={type:"cond",id:b.dataset.cond};render();document.querySelector("#root .overlay .iconbtn")?.focus();});
   const cq=$("#cq");if(cq)cq.addEventListener("input",()=>{V.cq=cq.value;render();const n=$("#cq");n.focus();n.setSelectionRange(n.value.length,n.value.length);});
@@ -1189,7 +1305,8 @@ function bind(){
 }
 document.addEventListener("click",e=>{if(V.menu&&!e.target.closest(".pop,[data-menu]")){V.menu=null;render();}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(V.menu){V.menu=null;render();}else if(V.modal){V.modal=null;render();}}});
-window.addEventListener("beforeprint",()=>document.querySelectorAll("details").forEach(d=>d.open=true));
+window.addEventListener("beforeprint",()=>{V.printing=true;document.querySelectorAll("details").forEach(d=>d.open=true);});
+window.addEventListener("afterprint",()=>{V.printing=false;render();});
 setTheme(curTheme(),false);
 render();
 </script>
