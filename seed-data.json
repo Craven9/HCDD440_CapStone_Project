@@ -1,0 +1,890 @@
+{
+  "categories": [
+    "General",
+    "Actions",
+    "Combat",
+    "Movement",
+    "Spellcasting",
+    "Resting",
+    "Equipment",
+    "Optional rules",
+    "Homebrew"
+  ],
+  "officialRules": [
+    {
+      "_id": "adv",
+      "category": "General",
+      "title": "Advantage and disadvantage",
+      "text": "Roll two d20s and use the higher result (advantage) or the lower one (disadvantage). Multiple sources don't stack, and having both cancels them out.",
+      "order": 1,
+      "source": "D&D 5e SRD 5.1 (summarized)"
+    },
+    {
+      "_id": "insp",
+      "category": "General",
+      "title": "Inspiration",
+      "text": "The GM can award inspiration for good roleplay. Spend it to gain advantage on one attack roll, saving throw, or ability check.",
+      "order": 2,
+      "source": "D&D 5e SRD 5.1 (summarized)"
+    },
+    {
+      "_id": "crit",
+      "category": "Combat",
+      "title": "Critical hits",
+      "text": "On a natural 20, roll all of the attack's damage dice twice, then add your modifiers once.",
+      "order": 3,
+      "source": "D&D 5e SRD 5.1 (summarized)"
+    },
+    {
+      "_id": "opp",
+      "category": "Combat",
+      "title": "Opportunity attacks",
+      "text": "When a hostile creature you can see leaves your reach, you can use your reaction to make one melee attack against it.",
+      "order": 4,
+      "source": "D&D 5e SRD 5.1 (summarized)"
+    },
+    {
+      "_id": "grap",
+      "category": "Combat",
+      "title": "Grappling",
+      "text": "Replace one attack with a Strength (Athletics) check contested by the target's Athletics or Acrobatics. The target can be no more than one size larger than you, and you need a free hand. On a success, the target is grappled, so its speed becomes 0.",
+      "order": 5,
+      "source": "D&D 5e SRD 5.1 (summarized)"
+    },
+    {
+      "_id": "cover",
+      "category": "Combat",
+      "title": "Cover",
+      "text": "Half cover grants +2 to AC and Dexterity saves. Three-quarters cover grants +5. Total cover means you can't be targeted directly.",
+      "order": 6,
+      "source": "D&D 5e SRD 5.1 (summarized)"
+    },
+    {
+      "_id": "death",
+      "category": "Combat",
+      "title": "Death saving throws",
+      "text": "At 0 hit points, roll a d20 at the start of each turn: 10 or higher is a success. Three successes stabilize you; three failures and you die. A natural 20 restores 1 hit point.",
+      "order": 7,
+      "source": "D&D 5e SRD 5.1 (summarized)"
+    },
+    {
+      "_id": "conc",
+      "category": "Spellcasting",
+      "title": "Concentration",
+      "text": "When you take damage while concentrating, make a Constitution save against DC 10 or half the damage taken, whichever is higher. On a failure, the spell ends.",
+      "order": 8,
+      "source": "D&D 5e SRD 5.1 (summarized)"
+    },
+    {
+      "_id": "short",
+      "category": "Resting",
+      "title": "Short rest",
+      "text": "At least one hour of light activity. You can spend Hit Dice to regain hit points.",
+      "order": 9,
+      "source": "D&D 5e SRD 5.1 (summarized)"
+    },
+    {
+      "_id": "check",
+      "category": "General",
+      "title": "Ability checks",
+      "text": "When you try something with an uncertain outcome, roll a d20 and add the matching ability modifier, plus your proficiency bonus if you're proficient in the skill or tool. Meet or beat the DC to succeed. Typical DCs: easy 10, medium 15, hard 20, very hard 25.",
+      "order": 10,
+      "source": "D&D 5e SRD 5.1 (summarized)"
+    },
+    {
+      "_id": "save",
+      "category": "General",
+      "title": "Saving throws",
+      "text": "To resist a spell, trap, poison or similar danger, roll a d20 and add the listed ability modifier, plus your proficiency bonus if you're proficient in that saving throw. Meet or beat the DC to succeed.",
+      "order": 11,
+      "source": "D&D 5e SRD 5.1 (summarized)"
+    },
+    {
+      "_id": "prof",
+      "category": "General",
+      "title": "Proficiency bonus",
+      "text": "Added to attack rolls, ability checks and saving throws you're proficient in. It's +2 at levels 1–4, +3 at 5–8, +4 at 9–12, +5 at 13–16 and +6 at 17–20, and it's never added more than once to the same roll.",
+      "order": 12,
+      "source": "D&D 5e SRD 5.1 (summarized)"
+    },
+    {
+      "_id": "contest",
+      "category": "General",
+      "title": "Contests",
+      "text": "When two creatures directly oppose each other, both make ability checks and the higher total wins. On a tie, the situation stays the same as it was before the contest.",
+      "order": 13,
+      "source": "D&D 5e SRD 5.1 (summarized)"
+    },
+    {
+      "_id": "passive",
+      "category": "General",
+      "title": "Passive checks",
+      "text": "A passive check is 10 plus all the modifiers that normally apply, used when the GM wants a result without a roll, like noticing a hidden creature. Add 5 for advantage, or subtract 5 for disadvantage.",
+      "order": 14,
+      "source": "D&D 5e SRD 5.1 (summarized)"
+    },
+    {
+      "_id": "group",
+      "category": "General",
+      "title": "Group checks",
+      "text": "When a group attempts something together, everyone makes the check. If at least half the group succeeds, the whole group succeeds.",
+      "order": 15,
+      "source": "D&D 5e SRD 5.1 (summarized)"
+    },
+    {
+      "_id": "turn",
+      "category": "Actions",
+      "title": "Your turn",
+      "text": "On your turn you can move up to your speed and take one action. You can also take a bonus action if a feature or spell gives you one, and interact with one object for free, like drawing a weapon or opening a door.",
+      "order": 16,
+      "source": "D&D 5e SRD 5.1 (summarized)"
+    },
+    {
+      "_id": "dash",
+      "category": "Actions",
+      "title": "Dash",
+      "text": "You gain extra movement equal to your speed for the current turn.",
+      "order": 17,
+      "source": "D&D 5e SRD 5.1 (summarized)"
+    },
+    {
+      "_id": "disengage",
+      "category": "Actions",
+      "title": "Disengage",
+      "text": "Your movement doesn't provoke opportunity attacks for the rest of the turn.",
+      "order": 18,
+      "source": "D&D 5e SRD 5.1 (summarized)"
+    },
+    {
+      "_id": "dodge",
+      "category": "Actions",
+      "title": "Dodge",
+      "text": "Until the start of your next turn, attack rolls against you have disadvantage if you can see the attacker, and you make Dexterity saving throws with advantage. You lose this if you're incapacitated or your speed drops to 0.",
+      "order": 19,
+      "source": "D&D 5e SRD 5.1 (summarized)"
+    },
+    {
+      "_id": "help",
+      "category": "Actions",
+      "title": "Help",
+      "text": "You help an ally with a task, giving them advantage on their next ability check for it. Or you distract a creature within 5 feet of you, giving an ally advantage on their next attack roll against it. Either way, it must be used before the start of your next turn.",
+      "order": 20,
+      "source": "D&D 5e SRD 5.1 (summarized)"
+    },
+    {
+      "_id": "hide",
+      "category": "Actions",
+      "title": "Hide",
+      "text": "Make a Dexterity (Stealth) check to hide. You can't hide from a creature that can see you clearly. While hidden, you're unseen until you're discovered or stop hiding.",
+      "order": 21,
+      "source": "D&D 5e SRD 5.1 (summarized)"
+    },
+    {
+      "_id": "ready",
+      "category": "Actions",
+      "title": "Ready",
+      "text": "Choose a trigger and the action you'll take when it happens. When the trigger occurs, you can use your reaction to act, or ignore it. A readied spell is cast as normal, held with concentration, and lost if you don't release it before your next turn.",
+      "order": 22,
+      "source": "D&D 5e SRD 5.1 (summarized)"
+    },
+    {
+      "_id": "search",
+      "category": "Actions",
+      "title": "Search",
+      "text": "You devote your attention to finding something, usually with a Wisdom (Perception) or Intelligence (Investigation) check.",
+      "order": 23,
+      "source": "D&D 5e SRD 5.1 (summarized)"
+    },
+    {
+      "_id": "useobj",
+      "category": "Actions",
+      "title": "Use an Object",
+      "text": "You use your action to interact with an object that needs an action, or with a second object on the same turn.",
+      "order": 24,
+      "source": "D&D 5e SRD 5.1 (summarized)"
+    },
+    {
+      "_id": "bonusact",
+      "category": "Actions",
+      "title": "Bonus actions",
+      "text": "You can take a bonus action only when a feature, spell or ability says you can, and only one per turn. You choose when to take it during your turn.",
+      "order": 25,
+      "source": "D&D 5e SRD 5.1 (summarized)"
+    },
+    {
+      "_id": "react",
+      "category": "Actions",
+      "title": "Reactions",
+      "text": "A reaction is an instant response to a trigger, like an opportunity attack. You get one per round, and regain it at the start of your turn.",
+      "order": 26,
+      "source": "D&D 5e SRD 5.1 (summarized)"
+    },
+    {
+      "_id": "init",
+      "category": "Combat",
+      "title": "Initiative",
+      "text": "At the start of combat, everyone makes a Dexterity check. Turns go from the highest total to the lowest, and the order stays the same every round. A round is about 6 seconds.",
+      "order": 27,
+      "source": "D&D 5e SRD 5.1 (summarized)"
+    },
+    {
+      "_id": "surprise",
+      "category": "Combat",
+      "title": "Surprise",
+      "text": "The GM decides who might be surprised, usually by comparing Stealth checks to passive Wisdom (Perception). A creature that doesn't notice a threat is surprised: it can't move or take an action on its first turn, and can't take a reaction until that turn ends.",
+      "order": 28,
+      "source": "D&D 5e SRD 5.1 (summarized)"
+    },
+    {
+      "_id": "attack",
+      "category": "Combat",
+      "title": "Attack rolls",
+      "text": "Roll a d20 and add your ability modifier, plus your proficiency bonus if you're proficient with the weapon. If the total equals or beats the target's AC, you hit. A natural 1 always misses and a natural 20 always hits.",
+      "order": 29,
+      "source": "D&D 5e SRD 5.1 (summarized)"
+    },
+    {
+      "_id": "unseen",
+      "category": "Combat",
+      "title": "Unseen attackers and targets",
+      "text": "You have disadvantage on attacks against a target you can't see. If a target can't see you, you have advantage on attacks against it. Attacking reveals your location, whether you hit or miss.",
+      "order": 30,
+      "source": "D&D 5e SRD 5.1 (summarized)"
+    },
+    {
+      "_id": "ranged",
+      "category": "Combat",
+      "title": "Ranged attacks",
+      "text": "You have disadvantage when the target is beyond your weapon's normal range, and can't attack beyond its long range. You also have disadvantage on ranged attacks while a hostile creature that can see you, and isn't incapacitated, is within 5 feet of you.",
+      "order": 31,
+      "source": "D&D 5e SRD 5.1 (summarized)"
+    },
+    {
+      "_id": "twf",
+      "category": "Combat",
+      "title": "Two-weapon fighting",
+      "text": "When you take the Attack action and attack with a light melee weapon in one hand, you can use a bonus action to attack with a different light melee weapon in your other hand. Don't add your ability modifier to the bonus attack's damage, unless it's negative.",
+      "order": 32,
+      "source": "D&D 5e SRD 5.1 (summarized)"
+    },
+    {
+      "_id": "shove",
+      "category": "Combat",
+      "title": "Shoving",
+      "text": "Replace one attack with a Strength (Athletics) check contested by the target's Athletics or Acrobatics. On a success, you knock the target prone or push it 5 feet away. The target can be no more than one size larger than you.",
+      "order": 33,
+      "source": "D&D 5e SRD 5.1 (summarized)"
+    },
+    {
+      "_id": "resist",
+      "category": "Combat",
+      "title": "Resistance and vulnerability",
+      "text": "Resistance to a damage type halves that damage, and vulnerability doubles it. Having more than one source of resistance or vulnerability to the same type still counts only once.",
+      "order": 34,
+      "source": "D&D 5e SRD 5.1 (summarized)"
+    },
+    {
+      "_id": "massive",
+      "category": "Combat",
+      "title": "Massive damage",
+      "text": "If damage reduces you to 0 hit points and the damage left over equals or exceeds your hit point maximum, you die instantly.",
+      "order": 35,
+      "source": "D&D 5e SRD 5.1 (summarized)"
+    },
+    {
+      "_id": "dmg0",
+      "category": "Combat",
+      "title": "Taking damage at 0 hit points",
+      "text": "If you take any damage while at 0 hit points, you suffer one death saving throw failure, or two from a critical hit. If the damage equals or exceeds your hit point maximum, you die.",
+      "order": 36,
+      "source": "D&D 5e SRD 5.1 (summarized)"
+    },
+    {
+      "_id": "stabilize",
+      "category": "Combat",
+      "title": "Stabilizing a creature",
+      "text": "As an action, make a DC 10 Wisdom (Medicine) check to stabilize a creature at 0 hit points. A stable creature stops making death saving throws and regains 1 hit point after 1d4 hours.",
+      "order": 37,
+      "source": "D&D 5e SRD 5.1 (summarized)"
+    },
+    {
+      "_id": "temphp",
+      "category": "Combat",
+      "title": "Temporary hit points",
+      "text": "A buffer that's lost before your real hit points. They don't stack: if you'd gain more, choose which amount to keep. Healing can't restore them, and they don't keep you conscious at 0 hit points.",
+      "order": 38,
+      "source": "D&D 5e SRD 5.1 (summarized)"
+    },
+    {
+      "_id": "knockout",
+      "category": "Combat",
+      "title": "Knocking a creature out",
+      "text": "When you reduce a creature to 0 hit points with a melee attack, you can choose to knock it out instead of killing it. It falls unconscious and is stable.",
+      "order": 39,
+      "source": "D&D 5e SRD 5.1 (summarized)"
+    },
+    {
+      "_id": "split",
+      "category": "Movement",
+      "title": "Breaking up your movement",
+      "text": "You can split your movement around your action, like moving, attacking, then moving again. If you make more than one attack, you can also move between them.",
+      "order": 40,
+      "source": "D&D 5e SRD 5.1 (summarized)"
+    },
+    {
+      "_id": "difficult",
+      "category": "Movement",
+      "title": "Difficult terrain",
+      "text": "Every foot of movement in difficult terrain costs 1 extra foot. Rubble, heavy snow, shallow bogs and cluttered furniture are common examples.",
+      "order": 41,
+      "source": "D&D 5e SRD 5.1 (summarized)"
+    },
+    {
+      "_id": "jump",
+      "category": "Movement",
+      "title": "Jumping",
+      "text": "With at least a 10-foot running start, your long jump covers up to your Strength score in feet, and your high jump reaches 3 feet plus your Strength modifier. From a standing start, you jump only half as far. Each foot you jump costs a foot of movement.",
+      "order": 42,
+      "source": "D&D 5e SRD 5.1 (summarized)"
+    },
+    {
+      "_id": "climb",
+      "category": "Movement",
+      "title": "Climbing and swimming",
+      "text": "Each foot of movement costs 1 extra foot (2 extra in difficult terrain), unless you have a climbing or swimming speed. The GM may ask for an Athletics check for a hard climb or rough water.",
+      "order": 43,
+      "source": "D&D 5e SRD 5.1 (summarized)"
+    },
+    {
+      "_id": "crawl",
+      "category": "Movement",
+      "title": "Crawling and standing up",
+      "text": "Each foot you crawl costs 1 extra foot of movement. Standing up from prone costs half your speed.",
+      "order": 44,
+      "source": "D&D 5e SRD 5.1 (summarized)"
+    },
+    {
+      "_id": "through",
+      "category": "Movement",
+      "title": "Moving around other creatures",
+      "text": "You can move through a friendly creature's space, but can't end your turn there. You can move through a hostile creature's space only if it's at least two sizes larger or smaller than you. Either way, another creature's space counts as difficult terrain.",
+      "order": 45,
+      "source": "D&D 5e SRD 5.1 (summarized)"
+    },
+    {
+      "_id": "fall",
+      "category": "Movement",
+      "title": "Falling",
+      "text": "A creature takes 1d6 bludgeoning damage for every 10 feet it falls, up to 20d6, and lands prone unless it avoids taking any damage.",
+      "order": 46,
+      "source": "D&D 5e SRD 5.1 (summarized)"
+    },
+    {
+      "_id": "suffocate",
+      "category": "Movement",
+      "title": "Suffocating",
+      "text": "You can hold your breath for 1 plus your Constitution modifier minutes (at least 30 seconds). After that, you survive for a number of rounds equal to your Constitution modifier (at least 1), then drop to 0 hit points.",
+      "order": 47,
+      "source": "D&D 5e SRD 5.1 (summarized)"
+    },
+    {
+      "_id": "light",
+      "category": "Movement",
+      "title": "Light and vision",
+      "text": "In a lightly obscured area, like dim light or patchy fog, you have disadvantage on Wisdom (Perception) checks that rely on sight. In a heavily obscured area, like darkness, you're effectively blinded.",
+      "order": 48,
+      "source": "D&D 5e SRD 5.1 (summarized)"
+    },
+    {
+      "_id": "darkvision",
+      "category": "Movement",
+      "title": "Darkvision",
+      "text": "Within its range, you see in dim light as if it were bright light, and in darkness as if it were dim light. You can't make out colors in darkness, only shades of gray.",
+      "order": 49,
+      "source": "D&D 5e SRD 5.1 (summarized)"
+    },
+    {
+      "_id": "slots",
+      "category": "Spellcasting",
+      "title": "Spell slots",
+      "text": "Casting a spell of 1st level or higher uses a spell slot of that level or higher, and a higher slot can make it stronger. Most spellcasters regain spent slots when they finish a long rest.",
+      "order": 50,
+      "source": "D&D 5e SRD 5.1 (summarized)"
+    },
+    {
+      "_id": "cantrip",
+      "category": "Spellcasting",
+      "title": "Cantrips",
+      "text": "Cantrips can be cast at will, without using a spell slot.",
+      "order": 51,
+      "source": "D&D 5e SRD 5.1 (summarized)"
+    },
+    {
+      "_id": "ritual",
+      "category": "Spellcasting",
+      "title": "Ritual casting",
+      "text": "A spell with the ritual tag can be cast without using a spell slot if you add 10 minutes to its casting time, as long as you have a feature that lets you cast rituals.",
+      "order": 52,
+      "source": "D&D 5e SRD 5.1 (summarized)"
+    },
+    {
+      "_id": "bonusspell",
+      "category": "Spellcasting",
+      "title": "Bonus action spells",
+      "text": "If you cast a spell with a casting time of 1 bonus action, the only other spell you can cast that turn is a cantrip with a casting time of 1 action.",
+      "order": 53,
+      "source": "D&D 5e SRD 5.1 (summarized)"
+    },
+    {
+      "_id": "components",
+      "category": "Spellcasting",
+      "title": "Components",
+      "text": "V (verbal) means you must be able to speak, S (somatic) needs a free hand for gestures, and M (material) needs the listed materials or a spellcasting focus, unless the material has a listed cost.",
+      "order": 54,
+      "source": "D&D 5e SRD 5.1 (summarized)"
+    },
+    {
+      "_id": "spelldc",
+      "category": "Spellcasting",
+      "title": "Spell save DC and spell attacks",
+      "text": "Your spell save DC is 8 + your spellcasting ability modifier + your proficiency bonus. Your spell attack bonus is your spellcasting ability modifier + your proficiency bonus.",
+      "order": 55,
+      "source": "D&D 5e SRD 5.1 (summarized)"
+    },
+    {
+      "_id": "hitdice",
+      "category": "Resting",
+      "title": "Spending Hit Dice",
+      "text": "You have Hit Dice equal to your level. During a short rest, spend as many as you like: roll each one and add your Constitution modifier to regain that many hit points.",
+      "order": 56,
+      "source": "D&D 5e SRD 5.1 (summarized)"
+    },
+    {
+      "_id": "potion",
+      "category": "Equipment",
+      "title": "Potions",
+      "text": "Drinking a potion, or giving one to another creature, takes an action. A potion of healing restores 2d4 + 2 hit points.",
+      "order": 57,
+      "source": "D&D 5e SRD 5.1 (summarized)"
+    },
+    {
+      "_id": "objint",
+      "category": "Equipment",
+      "title": "Interacting with objects",
+      "text": "Once per turn, you can interact with one object for free during your move or action, like drawing a sword or opening a door. Interacting with a second object takes your action.",
+      "order": 58,
+      "source": "D&D 5e SRD 5.1 (summarized)"
+    },
+    {
+      "_id": "armorprof",
+      "category": "Equipment",
+      "title": "Armor you're not trained in",
+      "text": "Wearing armor you're not proficient with gives you disadvantage on any ability check, saving throw or attack roll that uses Strength or Dexterity, and you can't cast spells.",
+      "order": 59,
+      "source": "D&D 5e SRD 5.1 (summarized)"
+    },
+    {
+      "_id": "flank",
+      "category": "Optional rules",
+      "title": "Flanking (optional rule)",
+      "text": "When you and an ally are on opposite sides of an enemy and both within 5 feet of it, you each have advantage on melee attacks against it. This comes from the Dungeon Master's Guide, not the core rules, so ask your GM whether your table uses it.",
+      "order": 60,
+      "source": "Dungeon Master's Guide (optional rule, summarized)"
+    },
+    {
+      "_id": "long",
+      "category": "Resting",
+      "title": "Long rest",
+      "text": "At least eight hours, mostly sleeping. Regain all hit points and up to half your total Hit Dice. Only one long rest per 24 hours.",
+      "order": 61,
+      "source": "D&D 5e SRD 5.1 (summarized)"
+    }
+  ],
+  "conditions": [
+    {
+      "_id": "blinded",
+      "name": "Blinded",
+      "summary": "You can't see.",
+      "effects": [
+        "You automatically fail any ability check that requires sight.",
+        "Attack rolls against you have advantage.",
+        "Your attack rolls have disadvantage."
+      ],
+      "order": 1,
+      "source": "D&D 5e SRD 5.1 (summarized)"
+    },
+    {
+      "_id": "charmed",
+      "name": "Charmed",
+      "summary": "You're under someone's influence.",
+      "effects": [
+        "You can't attack the charmer or target them with harmful abilities or magical effects.",
+        "The charmer has advantage on ability checks to interact with you socially."
+      ],
+      "order": 2,
+      "source": "D&D 5e SRD 5.1 (summarized)"
+    },
+    {
+      "_id": "deafened",
+      "name": "Deafened",
+      "summary": "You can't hear.",
+      "effects": [
+        "You automatically fail any ability check that requires hearing."
+      ],
+      "order": 3,
+      "source": "D&D 5e SRD 5.1 (summarized)"
+    },
+    {
+      "_id": "exhaustion",
+      "name": "Exhaustion",
+      "summary": "Measured in six levels. Each level adds its effect to the ones before it.",
+      "effects": [
+        "Finishing a long rest with food and drink reduces your exhaustion by one level."
+      ],
+      "exhaustionLevels": [
+        "Disadvantage on ability checks",
+        "Speed halved",
+        "Disadvantage on attack rolls and saving throws",
+        "Hit point maximum halved",
+        "Speed reduced to 0",
+        "Death"
+      ],
+      "order": 4,
+      "source": "D&D 5e SRD 5.1 (summarized)"
+    },
+    {
+      "_id": "frightened",
+      "name": "Frightened",
+      "summary": "Something terrifies you.",
+      "effects": [
+        "You have disadvantage on ability checks and attack rolls while the source of your fear is in sight.",
+        "You can't willingly move closer to the source of your fear."
+      ],
+      "order": 5,
+      "source": "D&D 5e SRD 5.1 (summarized)"
+    },
+    {
+      "_id": "grappled",
+      "name": "Grappled",
+      "summary": "Someone is holding on to you.",
+      "effects": [
+        "Your speed becomes 0, and you can't gain any bonus to speed.",
+        "It ends if the grappler is incapacitated, or if an effect moves you out of their reach."
+      ],
+      "order": 6,
+      "source": "D&D 5e SRD 5.1 (summarized)"
+    },
+    {
+      "_id": "incapacitated",
+      "name": "Incapacitated",
+      "summary": "You can't act.",
+      "effects": [
+        "You can't take actions or reactions."
+      ],
+      "order": 7,
+      "source": "D&D 5e SRD 5.1 (summarized)"
+    },
+    {
+      "_id": "invisible",
+      "name": "Invisible",
+      "summary": "You can't be seen without magic or a special sense.",
+      "effects": [
+        "You count as heavily obscured for hiding, but noise or tracks can still give away where you are.",
+        "Attack rolls against you have disadvantage.",
+        "Your attack rolls have advantage."
+      ],
+      "order": 8,
+      "source": "D&D 5e SRD 5.1 (summarized)"
+    },
+    {
+      "_id": "paralyzed",
+      "name": "Paralyzed",
+      "summary": "You can't move at all.",
+      "effects": [
+        "You're incapacitated and can't move or speak.",
+        "You automatically fail Strength and Dexterity saving throws.",
+        "Attack rolls against you have advantage.",
+        "Any hit from an attacker within 5 feet is a critical hit."
+      ],
+      "order": 9,
+      "source": "D&D 5e SRD 5.1 (summarized)"
+    },
+    {
+      "_id": "petrified",
+      "name": "Petrified",
+      "summary": "You've been turned to stone or another solid substance.",
+      "effects": [
+        "You're incapacitated, can't move or speak, and are unaware of your surroundings.",
+        "Your weight increases tenfold and you stop aging.",
+        "Attack rolls against you have advantage.",
+        "You automatically fail Strength and Dexterity saving throws.",
+        "You have resistance to all damage, and are immune to poison and disease (any already in you is suspended)."
+      ],
+      "order": 10,
+      "source": "D&D 5e SRD 5.1 (summarized)"
+    },
+    {
+      "_id": "poisoned",
+      "name": "Poisoned",
+      "summary": "Something toxic is in your system.",
+      "effects": [
+        "You have disadvantage on attack rolls and ability checks."
+      ],
+      "order": 11,
+      "source": "D&D 5e SRD 5.1 (summarized)"
+    },
+    {
+      "_id": "prone",
+      "name": "Prone",
+      "summary": "You're lying on the ground.",
+      "effects": [
+        "Your only movement option is to crawl, unless you stand up, which costs half your speed.",
+        "Your attack rolls have disadvantage.",
+        "Attacks against you have advantage if the attacker is within 5 feet, and disadvantage otherwise."
+      ],
+      "order": 12,
+      "source": "D&D 5e SRD 5.1 (summarized)"
+    },
+    {
+      "_id": "restrained",
+      "name": "Restrained",
+      "summary": "You're tied up, webbed, or otherwise held in place.",
+      "effects": [
+        "Your speed becomes 0, and you can't gain any bonus to speed.",
+        "Attack rolls against you have advantage.",
+        "Your attack rolls have disadvantage.",
+        "You have disadvantage on Dexterity saving throws."
+      ],
+      "order": 13,
+      "source": "D&D 5e SRD 5.1 (summarized)"
+    },
+    {
+      "_id": "stunned",
+      "name": "Stunned",
+      "summary": "You're dazed and barely able to respond.",
+      "effects": [
+        "You're incapacitated, can't move, and can speak only falteringly.",
+        "You automatically fail Strength and Dexterity saving throws.",
+        "Attack rolls against you have advantage."
+      ],
+      "order": 14,
+      "source": "D&D 5e SRD 5.1 (summarized)"
+    },
+    {
+      "_id": "unconscious",
+      "name": "Unconscious",
+      "summary": "You're knocked out.",
+      "effects": [
+        "You're incapacitated, can't move or speak, and are unaware of your surroundings.",
+        "You drop whatever you're holding and fall prone.",
+        "You automatically fail Strength and Dexterity saving throws.",
+        "Attack rolls against you have advantage.",
+        "Any hit from an attacker within 5 feet is a critical hit."
+      ],
+      "order": 15,
+      "source": "D&D 5e SRD 5.1 (summarized)"
+    }
+  ],
+  "terms": [
+    {
+      "_id": "advantage",
+      "name": "Advantage and disadvantage",
+      "definition": "With advantage, roll two d20s and use the higher number. With disadvantage, use the lower one. If you have both, they cancel out and you roll one d20.",
+      "order": 1
+    },
+    {
+      "_id": "ac",
+      "name": "Armor Class (AC)",
+      "definition": "How hard you are to hit. An attack roll has to equal or beat your AC to hit you. Armor, shields and Dexterity raise it.",
+      "order": 2
+    },
+    {
+      "_id": "dc",
+      "name": "Difficulty Class (DC)",
+      "definition": "The number you need to equal or beat on an ability check or saving throw. The GM or the effect sets it: 10 is easy, 15 is medium, 20 is hard.",
+      "order": 3
+    },
+    {
+      "_id": "check",
+      "name": "Ability check",
+      "definition": "A d20 roll to see if you succeed at something uncertain, like climbing a wall or spotting a trap. Add the matching ability modifier, plus your proficiency bonus if you're trained in the skill.",
+      "order": 4
+    },
+    {
+      "_id": "save",
+      "name": "Saving throw",
+      "definition": "A d20 roll to resist something bad happening to you, like a spell, poison or trap. Add the ability modifier it names, plus your proficiency bonus if you're proficient in that save.",
+      "order": 5
+    },
+    {
+      "_id": "attackroll",
+      "name": "Attack roll",
+      "definition": "A d20 roll to see if an attack hits. Add your modifiers, and if the total equals or beats the target's AC, it hits.",
+      "order": 6
+    },
+    {
+      "_id": "modifier",
+      "name": "Ability modifier",
+      "definition": "A bonus or penalty that comes from one of your six ability scores (Strength, Dexterity, Constitution, Intelligence, Wisdom, Charisma). A score of 10 or 11 gives +0, 12–13 gives +1, 14–15 gives +2, and so on.",
+      "order": 7
+    },
+    {
+      "_id": "prof",
+      "name": "Proficiency bonus",
+      "definition": "An extra bonus you add to things your character is trained in. It starts at +2 and grows to +6 as you level up.",
+      "order": 8
+    },
+    {
+      "_id": "bonusaction",
+      "name": "Bonus action",
+      "definition": "A quick extra action that some spells and features give you, like drinking a potion in some house rules. You get at most one per turn, and only if something says you can use one.",
+      "order": 9
+    },
+    {
+      "_id": "reaction",
+      "name": "Reaction",
+      "definition": "An instant response to something that happens, even on someone else's turn, like an opportunity attack. You get one per round.",
+      "order": 10
+    },
+    {
+      "_id": "hp",
+      "name": "Hit points (HP)",
+      "definition": "How much damage you can take. At 0 hit points you fall unconscious and start making death saving throws.",
+      "order": 11
+    },
+    {
+      "_id": "hitdice",
+      "name": "Hit Dice",
+      "definition": "Dice you spend during a short rest to heal. You have one per character level, and the die size depends on your class.",
+      "order": 12
+    },
+    {
+      "_id": "speed",
+      "name": "Speed",
+      "definition": "How far you can move on your turn, in feet. Most characters have a speed of 30 feet.",
+      "order": 13
+    },
+    {
+      "_id": "crit",
+      "name": "Critical hit",
+      "definition": "When you roll a natural 20 on an attack, you hit automatically and roll extra damage dice.",
+      "order": 14
+    },
+    {
+      "_id": "natural",
+      "name": "Natural 20 and natural 1",
+      "definition": "The number the d20 actually shows, before you add anything. A natural 20 on an attack is a critical hit, and a natural 1 always misses.",
+      "order": 15
+    },
+    {
+      "_id": "dice",
+      "name": "Dice notation (d20, 2d6…)",
+      "definition": "\"d\" means a die and the number is how many sides it has, so a d20 is a twenty-sided die. 2d6+3 means roll two six-sided dice, add them together, then add 3.",
+      "order": 16
+    },
+    {
+      "_id": "slot",
+      "name": "Spell slot",
+      "definition": "Your supply of spellcasting energy. Casting most spells uses up a slot, and you get them back on a long rest.",
+      "order": 17
+    },
+    {
+      "_id": "cantrip",
+      "name": "Cantrip",
+      "definition": "A simple spell you can cast as often as you like, without using a spell slot.",
+      "order": 18
+    },
+    {
+      "_id": "concentration",
+      "name": "Concentration",
+      "definition": "Some spells only last while you keep focusing on them. You can only concentrate on one spell at a time, and taking damage can break it.",
+      "order": 19
+    },
+    {
+      "_id": "terrain",
+      "name": "Difficult terrain",
+      "definition": "Ground that's hard to move through, like rubble or deep snow. Each foot of movement there costs an extra foot.",
+      "order": 20
+    },
+    {
+      "_id": "resist",
+      "name": "Resistance and vulnerability",
+      "definition": "Resistance means you take half damage from a damage type. Vulnerability means you take double.",
+      "order": 21
+    },
+    {
+      "_id": "initiative",
+      "name": "Initiative",
+      "definition": "The roll at the start of combat that decides who goes first. Everyone rolls a d20 and adds their Dexterity modifier.",
+      "order": 22
+    },
+    {
+      "_id": "oa",
+      "name": "Opportunity attack",
+      "definition": "A free attack you can make, using your reaction, when an enemy moves out of your reach.",
+      "order": 23
+    },
+    {
+      "_id": "rest",
+      "name": "Short and long rests",
+      "definition": "Breaks to recover. A short rest is about an hour and lets you spend Hit Dice to heal. A long rest is about 8 hours and restores your hit points and spell slots.",
+      "order": 24
+    }
+  ],
+  "sampleRulesets": [
+    {
+      "name": "Emberfall house rules",
+      "campaign": "Curse of the Emberfall",
+      "description": "Grittier resting and deadlier crits for a survival campaign.",
+      "baseSystem": "D&D 5e (SRD)",
+      "ownerName": "Mara Voss",
+      "overrides": [
+        {
+          "ruleId": "long",
+          "text": "A long rest must be taken in a safe haven such as an inn or a warded camp. Anywhere else counts as a short rest."
+        },
+        {
+          "ruleId": "crit",
+          "text": "On a natural 20, deal maximum damage for the dice, then roll them once more and add it."
+        }
+      ],
+      "customRules": [
+        {
+          "ruleId": "c1",
+          "category": "Homebrew",
+          "title": "Flasks of fire oil",
+          "text": "Throwing oil and lighting it takes one action instead of two. Burning creatures take 1d4 fire damage at the start of each turn."
+        },
+        {
+          "ruleId": "c2",
+          "category": "Resting",
+          "title": "Exhaustion from cold",
+          "text": "Each night spent in the open without a fire requires a DC 12 Constitution save. On a failure, gain one level of exhaustion."
+        }
+      ],
+      "rulings": [
+        {
+          "rulingId": "rl1",
+          "date": "2026-09-28",
+          "question": "Can you light fire oil with a torch you're already holding?",
+          "answer": "Yes. If you're already holding a lit torch, throwing the oil and lighting it is a single action, same as the custom rule.",
+          "ruleId": "c1"
+        },
+        {
+          "rulingId": "rl2",
+          "date": "2026-10-05",
+          "question": "Does a night in a cave with a campfire count for the cold rule?",
+          "answer": "Yes. Any night spent beside a fire counts as sheltered, so nobody makes the Constitution save or risks exhaustion.",
+          "ruleId": "c2"
+        }
+      ],
+      "inviteCode": "EMBER1",
+      "players": [
+        "Theo",
+        "Priya"
+      ],
+      "cover": null,
+      "isSample": true
+    }
+  ]
+}

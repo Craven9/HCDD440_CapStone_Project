@@ -288,6 +288,9 @@ button.crumb:hover{background:var(--hover);color:var(--ink)}
 .person{display:flex;align-items:center;gap:6px;background:var(--raised);border-radius:999px;padding:3px 10px 3px 3px;font-size:14.5px}
 .person i{width:22px;height:22px;border-radius:50%;background:var(--pl-soft);color:var(--pl);display:grid;place-items:center;font-style:normal;font-weight:700;font-size:12px}
 .modal .row{display:flex;gap:8px;margin-top:20px;flex-wrap:wrap}
+.toast.undo{display:flex;align-items:center;gap:14px;padding:6px 6px 6px 16px}
+.toast.undo button{background:none;border:0;color:inherit;font-weight:800;text-decoration:underline;text-underline-offset:3px;padding:6px 10px;border-radius:6px;cursor:pointer}
+.toast.undo button:hover{background:rgba(127,127,127,.25)}
 .toast{white-space:nowrap;max-width:calc(100vw - 32px);overflow:hidden;text-overflow:ellipsis;position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:9px;font-size:15px;font-weight:500;z-index:60}
 
 
@@ -316,7 +319,9 @@ html.theme-anim *,html.theme-anim *::before,html.theme-anim *::after{transition:
 .dctl>div{display:flex;flex-direction:column;gap:4px}
 .dctl label{font-size:14px;font-weight:500;color:var(--muted)}
 .step{display:flex;align-items:center;border:1px solid var(--line);border-radius:8px;overflow:hidden}
-.step button{background:none;border:0;width:40px;height:38px;display:grid;place-items:center;color:var(--muted)}
+.step button{background:none;border:0;width:46px;height:46px;display:grid;place-items:center;color:var(--ink)}
+.stepin{width:58px;height:46px;border:0;border-left:1px solid var(--line);border-right:1px solid var(--line);background:var(--surface);text-align:center;font-weight:800;font-size:18px;font-variant-numeric:tabular-nums}
+.stepin:focus{outline:2px solid var(--acc);outline-offset:-2px}
 .step button:hover{background:var(--hover);color:var(--ink)}
 .step output{min-width:48px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
 .modes{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
@@ -349,6 +354,13 @@ html.theme-anim *,html.theme-anim *::before,html.theme-anim *::after{transition:
 .cond li{margin:3px 0}
 .cond ol.lv{margin-top:8px;font-size:16px}
 .modal .cond{border:0;padding:0}
+.tdef{margin:6px 0 0;font-family:var(--serif);font-size:17px;line-height:1.5}
+.xref{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0 4px}
+.xref .hint{width:100%}
+.xchip{display:flex;flex-direction:column;align-items:flex-start;gap:1px;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 14px;text-align:left;min-height:44px}
+.xchip:hover{border-color:var(--acc)}
+.xchip b{font-size:15.5px}
+.xchip span{font-size:13px;color:var(--muted)}
 /* ---------- Rulings ---------- */
 .ruling{padding:14px 0;border-bottom:1px solid var(--line)}
 .ruling .meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--muted)}
@@ -429,6 +441,8 @@ html.theme-anim *,html.theme-anim *::before,html.theme-anim *::after{transition:
   .modal{max-width:none!important;border-radius:18px 18px 0 0;max-height:92vh;overflow-y:auto;padding:22px 18px calc(22px + env(safe-area-inset-bottom,0px))}
   .modal .row .btn{flex:1;justify-content:center}
   .dgrid{grid-template-columns:repeat(4,1fr)}
+  .modes .chip{padding:9px 14px}
+  .die{padding:12px 0 10px}
   .tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--surface);border-top:1px solid var(--line);
     padding-bottom:env(safe-area-inset-bottom,0px)}
   .tabbar button{display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;padding:8px 0 7px;font-size:12px;font-weight:500;color:var(--muted);min-height:58px}
@@ -575,14 +589,65 @@ const OFFICIAL = [
   {id:"insp",cat:"General",title:"Inspiration",text:"The GM can award inspiration for good roleplay. Spend it to gain advantage on one attack roll, saving throw, or ability check."},
   {id:"crit",cat:"Combat",title:"Critical hits",text:"On a natural 20, roll all of the attack's damage dice twice, then add your modifiers once."},
   {id:"opp",cat:"Combat",title:"Opportunity attacks",text:"When a hostile creature you can see leaves your reach, you can use your reaction to make one melee attack against it."},
-  {id:"grap",cat:"Combat",title:"Grappling",text:"Replace one attack with a Strength (Athletics) check contested by the target's Athletics or Acrobatics. On a success, the target's speed becomes 0."},
+  {id:"grap",cat:"Combat",title:"Grappling",text:"Replace one attack with a Strength (Athletics) check contested by the target's Athletics or Acrobatics. The target can be no more than one size larger than you, and you need a free hand. On a success, the target is grappled, so its speed becomes 0."},
   {id:"cover",cat:"Combat",title:"Cover",text:"Half cover grants +2 to AC and Dexterity saves. Three-quarters cover grants +5. Total cover means you can't be targeted directly."},
   {id:"death",cat:"Combat",title:"Death saving throws",text:"At 0 hit points, roll a d20 at the start of each turn: 10 or higher is a success. Three successes stabilize you; three failures and you die. A natural 20 restores 1 hit point."},
   {id:"conc",cat:"Spellcasting",title:"Concentration",text:"When you take damage while concentrating, make a Constitution save against DC 10 or half the damage taken, whichever is higher. On a failure, the spell ends."},
   {id:"short",cat:"Resting",title:"Short rest",text:"At least one hour of light activity. You can spend Hit Dice to regain hit points."},
+  {id:"check",cat:"General",title:"Ability checks",text:"When you try something with an uncertain outcome, roll a d20 and add the matching ability modifier, plus your proficiency bonus if you're proficient in the skill or tool. Meet or beat the DC to succeed. Typical DCs: easy 10, medium 15, hard 20, very hard 25."},
+  {id:"save",cat:"General",title:"Saving throws",text:"To resist a spell, trap, poison or similar danger, roll a d20 and add the listed ability modifier, plus your proficiency bonus if you're proficient in that saving throw. Meet or beat the DC to succeed."},
+  {id:"prof",cat:"General",title:"Proficiency bonus",text:"Added to attack rolls, ability checks and saving throws you're proficient in. It's +2 at levels 1–4, +3 at 5–8, +4 at 9–12, +5 at 13–16 and +6 at 17–20, and it's never added more than once to the same roll."},
+  {id:"contest",cat:"General",title:"Contests",text:"When two creatures directly oppose each other, both make ability checks and the higher total wins. On a tie, the situation stays the same as it was before the contest."},
+  {id:"passive",cat:"General",title:"Passive checks",text:"A passive check is 10 plus all the modifiers that normally apply, used when the GM wants a result without a roll, like noticing a hidden creature. Add 5 for advantage, or subtract 5 for disadvantage."},
+  {id:"group",cat:"General",title:"Group checks",text:"When a group attempts something together, everyone makes the check. If at least half the group succeeds, the whole group succeeds."},
+  {id:"turn",cat:"Actions",title:"Your turn",text:"On your turn you can move up to your speed and take one action. You can also take a bonus action if a feature or spell gives you one, and interact with one object for free, like drawing a weapon or opening a door."},
+  {id:"dash",cat:"Actions",title:"Dash",text:"You gain extra movement equal to your speed for the current turn."},
+  {id:"disengage",cat:"Actions",title:"Disengage",text:"Your movement doesn't provoke opportunity attacks for the rest of the turn."},
+  {id:"dodge",cat:"Actions",title:"Dodge",text:"Until the start of your next turn, attack rolls against you have disadvantage if you can see the attacker, and you make Dexterity saving throws with advantage. You lose this if you're incapacitated or your speed drops to 0."},
+  {id:"help",cat:"Actions",title:"Help",text:"You help an ally with a task, giving them advantage on their next ability check for it. Or you distract a creature within 5 feet of you, giving an ally advantage on their next attack roll against it. Either way, it must be used before the start of your next turn."},
+  {id:"hide",cat:"Actions",title:"Hide",text:"Make a Dexterity (Stealth) check to hide. You can't hide from a creature that can see you clearly. While hidden, you're unseen until you're discovered or stop hiding."},
+  {id:"ready",cat:"Actions",title:"Ready",text:"Choose a trigger and the action you'll take when it happens. When the trigger occurs, you can use your reaction to act, or ignore it. A readied spell is cast as normal, held with concentration, and lost if you don't release it before your next turn."},
+  {id:"search",cat:"Actions",title:"Search",text:"You devote your attention to finding something, usually with a Wisdom (Perception) or Intelligence (Investigation) check."},
+  {id:"useobj",cat:"Actions",title:"Use an Object",text:"You use your action to interact with an object that needs an action, or with a second object on the same turn."},
+  {id:"bonusact",cat:"Actions",title:"Bonus actions",text:"You can take a bonus action only when a feature, spell or ability says you can, and only one per turn. You choose when to take it during your turn."},
+  {id:"react",cat:"Actions",title:"Reactions",text:"A reaction is an instant response to a trigger, like an opportunity attack. You get one per round, and regain it at the start of your turn."},
+  {id:"init",cat:"Combat",title:"Initiative",text:"At the start of combat, everyone makes a Dexterity check. Turns go from the highest total to the lowest, and the order stays the same every round. A round is about 6 seconds."},
+  {id:"surprise",cat:"Combat",title:"Surprise",text:"The GM decides who might be surprised, usually by comparing Stealth checks to passive Wisdom (Perception). A creature that doesn't notice a threat is surprised: it can't move or take an action on its first turn, and can't take a reaction until that turn ends."},
+  {id:"attack",cat:"Combat",title:"Attack rolls",text:"Roll a d20 and add your ability modifier, plus your proficiency bonus if you're proficient with the weapon. If the total equals or beats the target's AC, you hit. A natural 1 always misses and a natural 20 always hits."},
+  {id:"unseen",cat:"Combat",title:"Unseen attackers and targets",text:"You have disadvantage on attacks against a target you can't see. If a target can't see you, you have advantage on attacks against it. Attacking reveals your location, whether you hit or miss."},
+  {id:"ranged",cat:"Combat",title:"Ranged attacks",text:"You have disadvantage when the target is beyond your weapon's normal range, and can't attack beyond its long range. You also have disadvantage on ranged attacks while a hostile creature that can see you, and isn't incapacitated, is within 5 feet of you."},
+  {id:"twf",cat:"Combat",title:"Two-weapon fighting",text:"When you take the Attack action and attack with a light melee weapon in one hand, you can use a bonus action to attack with a different light melee weapon in your other hand. Don't add your ability modifier to the bonus attack's damage, unless it's negative."},
+  {id:"shove",cat:"Combat",title:"Shoving",text:"Replace one attack with a Strength (Athletics) check contested by the target's Athletics or Acrobatics. On a success, you knock the target prone or push it 5 feet away. The target can be no more than one size larger than you."},
+  {id:"resist",cat:"Combat",title:"Resistance and vulnerability",text:"Resistance to a damage type halves that damage, and vulnerability doubles it. Having more than one source of resistance or vulnerability to the same type still counts only once."},
+  {id:"massive",cat:"Combat",title:"Massive damage",text:"If damage reduces you to 0 hit points and the damage left over equals or exceeds your hit point maximum, you die instantly."},
+  {id:"dmg0",cat:"Combat",title:"Taking damage at 0 hit points",text:"If you take any damage while at 0 hit points, you suffer one death saving throw failure, or two from a critical hit. If the damage equals or exceeds your hit point maximum, you die."},
+  {id:"stabilize",cat:"Combat",title:"Stabilizing a creature",text:"As an action, make a DC 10 Wisdom (Medicine) check to stabilize a creature at 0 hit points. A stable creature stops making death saving throws and regains 1 hit point after 1d4 hours."},
+  {id:"temphp",cat:"Combat",title:"Temporary hit points",text:"A buffer that's lost before your real hit points. They don't stack: if you'd gain more, choose which amount to keep. Healing can't restore them, and they don't keep you conscious at 0 hit points."},
+  {id:"knockout",cat:"Combat",title:"Knocking a creature out",text:"When you reduce a creature to 0 hit points with a melee attack, you can choose to knock it out instead of killing it. It falls unconscious and is stable."},
+  {id:"split",cat:"Movement",title:"Breaking up your movement",text:"You can split your movement around your action, like moving, attacking, then moving again. If you make more than one attack, you can also move between them."},
+  {id:"difficult",cat:"Movement",title:"Difficult terrain",text:"Every foot of movement in difficult terrain costs 1 extra foot. Rubble, heavy snow, shallow bogs and cluttered furniture are common examples."},
+  {id:"jump",cat:"Movement",title:"Jumping",text:"With at least a 10-foot running start, your long jump covers up to your Strength score in feet, and your high jump reaches 3 feet plus your Strength modifier. From a standing start, you jump only half as far. Each foot you jump costs a foot of movement."},
+  {id:"climb",cat:"Movement",title:"Climbing and swimming",text:"Each foot of movement costs 1 extra foot (2 extra in difficult terrain), unless you have a climbing or swimming speed. The GM may ask for an Athletics check for a hard climb or rough water."},
+  {id:"crawl",cat:"Movement",title:"Crawling and standing up",text:"Each foot you crawl costs 1 extra foot of movement. Standing up from prone costs half your speed."},
+  {id:"through",cat:"Movement",title:"Moving around other creatures",text:"You can move through a friendly creature's space, but can't end your turn there. You can move through a hostile creature's space only if it's at least two sizes larger or smaller than you. Either way, another creature's space counts as difficult terrain."},
+  {id:"fall",cat:"Movement",title:"Falling",text:"A creature takes 1d6 bludgeoning damage for every 10 feet it falls, up to 20d6, and lands prone unless it avoids taking any damage."},
+  {id:"suffocate",cat:"Movement",title:"Suffocating",text:"You can hold your breath for 1 plus your Constitution modifier minutes (at least 30 seconds). After that, you survive for a number of rounds equal to your Constitution modifier (at least 1), then drop to 0 hit points."},
+  {id:"light",cat:"Movement",title:"Light and vision",text:"In a lightly obscured area, like dim light or patchy fog, you have disadvantage on Wisdom (Perception) checks that rely on sight. In a heavily obscured area, like darkness, you're effectively blinded."},
+  {id:"darkvision",cat:"Movement",title:"Darkvision",text:"Within its range, you see in dim light as if it were bright light, and in darkness as if it were dim light. You can't make out colors in darkness, only shades of gray."},
+  {id:"slots",cat:"Spellcasting",title:"Spell slots",text:"Casting a spell of 1st level or higher uses a spell slot of that level or higher, and a higher slot can make it stronger. Most spellcasters regain spent slots when they finish a long rest."},
+  {id:"cantrip",cat:"Spellcasting",title:"Cantrips",text:"Cantrips can be cast at will, without using a spell slot."},
+  {id:"ritual",cat:"Spellcasting",title:"Ritual casting",text:"A spell with the ritual tag can be cast without using a spell slot if you add 10 minutes to its casting time, as long as you have a feature that lets you cast rituals."},
+  {id:"bonusspell",cat:"Spellcasting",title:"Bonus action spells",text:"If you cast a spell with a casting time of 1 bonus action, the only other spell you can cast that turn is a cantrip with a casting time of 1 action."},
+  {id:"components",cat:"Spellcasting",title:"Components",text:"V (verbal) means you must be able to speak, S (somatic) needs a free hand for gestures, and M (material) needs the listed materials or a spellcasting focus, unless the material has a listed cost."},
+  {id:"spelldc",cat:"Spellcasting",title:"Spell save DC and spell attacks",text:"Your spell save DC is 8 + your spellcasting ability modifier + your proficiency bonus. Your spell attack bonus is your spellcasting ability modifier + your proficiency bonus."},
+  {id:"hitdice",cat:"Resting",title:"Spending Hit Dice",text:"You have Hit Dice equal to your level. During a short rest, spend as many as you like: roll each one and add your Constitution modifier to regain that many hit points."},
+  {id:"potion",cat:"Equipment",title:"Potions",text:"Drinking a potion, or giving one to another creature, takes an action. A potion of healing restores 2d4 + 2 hit points."},
+  {id:"objint",cat:"Equipment",title:"Interacting with objects",text:"Once per turn, you can interact with one object for free during your move or action, like drawing a sword or opening a door. Interacting with a second object takes your action."},
+  {id:"armorprof",cat:"Equipment",title:"Armor you're not trained in",text:"Wearing armor you're not proficient with gives you disadvantage on any ability check, saving throw or attack roll that uses Strength or Dexterity, and you can't cast spells."},
+  {id:"flank",cat:"Optional rules",title:"Flanking (optional rule)",text:"When you and an ally are on opposite sides of an enemy and both within 5 feet of it, you each have advantage on melee attacks against it. This comes from the Dungeon Master's Guide, not the core rules, so ask your GM whether your table uses it."},
   {id:"long",cat:"Resting",title:"Long rest",text:"At least eight hours, mostly sleeping. Regain all hit points and up to half your total Hit Dice. Only one long rest per 24 hours."}
 ];
-const CATS=["General","Combat","Spellcasting","Resting","Homebrew"];
+const CATS=["General","Actions","Combat","Movement","Spellcasting","Resting","Equipment","Optional rules","Homebrew"];
 
 
 /* ---------- Conditions (D&D 5e SRD 5.1, summarized) ---------- */
@@ -605,7 +670,68 @@ const CONDS=[
  {id:"unconscious",name:"Unconscious",sum:"You're knocked out.",fx:["You're incapacitated, can't move or speak, and are unaware of your surroundings.","You drop whatever you're holding and fall prone.","You automatically fail Strength and Dexterity saving throws.","Attack rolls against you have advantage.","Any hit from an attacker within 5 feet is a critical hit."]}
 ];
 const COND_RE=/\b(blinded|charmed|deafened|exhaustion|frightened|grappled|incapacitated|invisible|paralyzed|petrified|poisoned|prone|restrained|stunned|unconscious)\b/gi;
-const linkConds=(html,skip)=>html.replace(COND_RE,w=>{const id=w.toLowerCase();return id===skip?w:`<button type="button" class="cl" data-cond="${id}">${w}</button>`;});
+/* ---------- Common terms (plain-English definitions for new players) ---------- */
+const TERMS=[
+ {id:"advantage",name:"Advantage and disadvantage",re:/\b(?:dis)?advantage\b/gi,def:"With advantage, roll two d20s and use the higher number. With disadvantage, use the lower one. If you have both, they cancel out and you roll one d20."},
+ {id:"ac",name:"Armor Class (AC)",re:/\bAC\b|\b[Aa]rmor [Cc]lass\b/g,def:"How hard you are to hit. An attack roll has to equal or beat your AC to hit you. Armor, shields and Dexterity raise it."},
+ {id:"dc",name:"Difficulty Class (DC)",re:/\bDC\b|\b[Dd]ifficulty [Cc]lass\b/g,def:"The number you need to equal or beat on an ability check or saving throw. The GM or the effect sets it: 10 is easy, 15 is medium, 20 is hard."},
+ {id:"check",name:"Ability check",re:/\bability checks?\b/gi,def:"A d20 roll to see if you succeed at something uncertain, like climbing a wall or spotting a trap. Add the matching ability modifier, plus your proficiency bonus if you're trained in the skill."},
+ {id:"save",name:"Saving throw",re:/\bsaving throws?\b/gi,def:"A d20 roll to resist something bad happening to you, like a spell, poison or trap. Add the ability modifier it names, plus your proficiency bonus if you're proficient in that save."},
+ {id:"attackroll",name:"Attack roll",re:/\battack rolls?\b/gi,def:"A d20 roll to see if an attack hits. Add your modifiers, and if the total equals or beats the target's AC, it hits."},
+ {id:"modifier",name:"Ability modifier",re:/\b(?:ability )?modifiers?\b/gi,def:"A bonus or penalty that comes from one of your six ability scores (Strength, Dexterity, Constitution, Intelligence, Wisdom, Charisma). A score of 10 or 11 gives +0, 12–13 gives +1, 14–15 gives +2, and so on."},
+ {id:"prof",name:"Proficiency bonus",re:/\bproficiency bonus\b|\bproficient\b/gi,def:"An extra bonus you add to things your character is trained in. It starts at +2 and grows to +6 as you level up."},
+ {id:"bonusaction",name:"Bonus action",re:/\bbonus actions?\b/gi,def:"A quick extra action that some spells and features give you, like drinking a potion in some house rules. You get at most one per turn, and only if something says you can use one."},
+ {id:"reaction",name:"Reaction",re:/\breactions?\b/gi,def:"An instant response to something that happens, even on someone else's turn, like an opportunity attack. You get one per round."},
+ {id:"hp",name:"Hit points (HP)",re:/\bhit points?\b|\bHP\b/gi,def:"How much damage you can take. At 0 hit points you fall unconscious and start making death saving throws."},
+ {id:"hitdice",name:"Hit Dice",re:/\bHit Dice\b/gi,def:"Dice you spend during a short rest to heal. You have one per character level, and the die size depends on your class."},
+ {id:"speed",name:"Speed",re:/\bspeed\b/gi,def:"How far you can move on your turn, in feet. Most characters have a speed of 30 feet."},
+ {id:"crit",name:"Critical hit",re:/\bcritical hits?\b/gi,def:"When you roll a natural 20 on an attack, you hit automatically and roll extra damage dice."},
+ {id:"natural",name:"Natural 20 and natural 1",re:/\bnatural (?:20|1)\b/gi,def:"The number the d20 actually shows, before you add anything. A natural 20 on an attack is a critical hit, and a natural 1 always misses."},
+ {id:"dice",name:"Dice notation (d20, 2d6…)",re:/\bd20s?\b/gi,def:"\"d\" means a die and the number is how many sides it has, so a d20 is a twenty-sided die. 2d6+3 means roll two six-sided dice, add them together, then add 3."},
+ {id:"slot",name:"Spell slot",re:/\bspell slots?\b/gi,def:"Your supply of spellcasting energy. Casting most spells uses up a slot, and you get them back on a long rest."},
+ {id:"cantrip",name:"Cantrip",re:/\bcantrips?\b/gi,def:"A simple spell you can cast as often as you like, without using a spell slot."},
+ {id:"concentration",name:"Concentration",re:/\bconcentrat(?:ion|ing)\b/gi,def:"Some spells only last while you keep focusing on them. You can only concentrate on one spell at a time, and taking damage can break it."},
+ {id:"terrain",name:"Difficult terrain",re:/\bdifficult terrain\b/gi,def:"Ground that's hard to move through, like rubble or deep snow. Each foot of movement there costs an extra foot."},
+ {id:"resist",name:"Resistance and vulnerability",re:/\bresistance\b|\bvulnerability\b/gi,def:"Resistance means you take half damage from a damage type. Vulnerability means you take double."},
+ {id:"initiative",name:"Initiative",re:/\binitiative\b/gi,def:"The roll at the start of combat that decides who goes first. Everyone rolls a d20 and adds their Dexterity modifier."},
+ {id:"oa",name:"Opportunity attack",re:/\bopportunity attacks?\b/gi,def:"A free attack you can make, using your reaction, when an enemy moves out of your reach."},
+ {id:"rest",name:"Short and long rests",re:/\b(?:short|long) rests?\b/gi,def:"Breaks to recover. A short rest is about an hour and lets you spend Hit Dice to heal. A long rest is about 8 hours and restores your hit points and spell slots."}
+];
+const LINKERS=[{kind:"cond",re:COND_RE,id:w=>w.toLowerCase(),every:true},...TERMS.map(t=>({kind:"term",re:t.re,id:()=>t.id}))];
+// Turns condition and term names in text into tappable buttons. Only touches plain text (never tags),
+// skips anything already inside a button, and links each term once per block so text stays readable.
+function linkConds(html,skip){
+  const seen=new Set();let inBtn=0;
+  return String(html).split(/(<[^>]+>)/).map(seg=>{
+    if(seg.startsWith("<")){if(/^<button\b/i.test(seg))inBtn++;else if(/^<\/button/i.test(seg))inBtn=Math.max(0,inBtn-1);return seg;}
+    if(inBtn||!seg)return seg;
+    let out="",pos=0;
+    while(pos<seg.length){
+      let best=null;
+      for(const L of LINKERS){L.re.lastIndex=pos;const m=L.re.exec(seg);
+        if(m&&(!best||m.index<best.m.index||(m.index===best.m.index&&m[0].length>best.m[0].length)))best={L,m};}
+      if(!best)break;
+      const {L,m}=best,id=L.id(m[0]);
+      out+=seg.slice(pos,m.index);
+      const plain=id===skip||(L.kind==="term"&&seen.has(id));
+      out+=plain?m[0]:`<button type="button" class="cl" data-${L.kind}="${id}">${m[0]}</button>`;
+      if(L.kind==="term")seen.add(id);
+      pos=m.index+m[0].length;
+    }
+    return out+seg.slice(pos);
+  }).join("");
+}
+const SYN={ac:["ac","armor class"],dc:["dc","difficulty class"],hp:["hp","hit points"],adv:["advantage"],disadv:["disadvantage"],dis:["disadvantage"],crit:["critical"],crits:["critical"],nat:["natural"],aoo:["opportunity attack"],oa:["opportunity attack"],init:["initiative"],str:["strength"],dex:["dexterity"],con:["constitution"],int:["intelligence"],wis:["wisdom"],cha:["charisma"],temp:["temporary"],thp:["temporary hit points"],twf:["two weapon"],prof:["proficiency","proficient"],dmg:["damage"]};
+const stem=w=>{const t=w.replace(/(?:ing|ed|es|s)$/,"");const u=t.length>=4?t:w;return u.length>4?u.replace(/e$/,""):u;};
+// Every word typed must appear in the text. Short words (3 letters or fewer) must match a whole word,
+// so "AC" doesn't match "action"; longer words match their endings, so "grapple" finds "grappled".
+function makeMatcher(q){
+  const words=String(q).toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+  if(!words.length)return()=>true;
+  const wordRe=w=>w.length<=3?`\\b${w}\\b`:`\\b${stem(w)}`;
+  const tests=words.map(w=>(SYN[w]||[w]).map(alt=>new RegExp(alt.split(/[^a-z0-9]+/).filter(Boolean).map(wordRe).join("\\W+"),"i")));
+  return text=>tests.every(alts=>alts.some(re=>re.test(text)));
+}
 const fmtDate=iso=>{try{return new Date(iso+"T12:00:00").toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"});}catch(e){return iso;}};
 const X=(sz=20)=>ic("plus",sz).replace('<path','<path transform="rotate(45 12 12)"');
 const EMBER_RULINGS=[
@@ -639,7 +765,8 @@ function save(){try{localStorage.setItem("rulebook-v1",JSON.stringify(S));return
 
 const joinParam=(new URLSearchParams(location.search).get("join")||"").trim().toUpperCase();
 if(joinParam){try{history.replaceState(null,"",siteURL());}catch(e){}}
-let V={openGroups:new Set(),pendingJoin:joinParam||null,joinRaw:"",view:"home",id:null,authMode:"login",authStep:1,pending:null,filter:"All",q:"",editing:null,modal:null,sideOpen:false,joinFound:null,joinErr:"",menu:null,dice:{n:1,sides:20,mod:0,mode:"normal"},rolls:[],lastRoll:null,fresh:false,focus:null,cq:"",rulingForm:false,presetForm:false,presetDraft:null,presetErr:""};
+let savedDice=null;try{savedDice=JSON.parse(localStorage.getItem("rulebook-dice"));}catch(e){}
+let V={openGroups:new Set(),pendingJoin:joinParam||null,joinRaw:"",view:"home",id:null,authMode:"login",authStep:1,pending:null,filter:"All",q:"",editing:null,modal:null,sideOpen:false,joinFound:null,joinErr:"",menu:null,dice:Object.assign({n:1,sides:20,mod:0,mode:"normal"},savedDice&&typeof savedDice==="object"?savedDice:{}),rolls:[],lastRoll:null,fresh:false,focus:null,cq:"",rulingForm:false,presetForm:false,presetDraft:null,presetErr:""};
 
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -652,8 +779,28 @@ const changes=r=>Object.keys(r.overrides).length+r.custom.length;
 const plural=(n,w)=>`${n} ${w}${n===1?"":"s"}`;
 const roleOf=v=>["gm","newRuleset","edit","view"].includes(v)?"gm":["player","join","pview"].includes(v)?"pl":"";
 
-function toast(msg){const t=document.createElement("div");t.className="toast";t.setAttribute("role","status");t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),1900);}
-function go(view,id=null){if(id!==V.id)V.openGroups=new Set();Object.assign(V,{repo:false,edit:null,joinAlready:false,joinRaw:"",view,id,editing:null,sideOpen:false,filter:"All",q:"",joinFound:null,joinErr:"",menu:null,modal:null,cq:"",rulingForm:false});render();$(".scroll")?.scrollTo(0,0);}
+function toast(msg){document.querySelectorAll(".toast").forEach(x=>x.remove());const t=document.createElement("div");t.className="toast";t.setAttribute("role","status");t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),1900);}
+let undoTimer=null;
+// Shows a notice with an Undo button for 7 seconds. "snap" is a copy of all data from just before the change.
+function toastUndo(msg,snap){
+  document.querySelectorAll(".toast").forEach(x=>x.remove());clearTimeout(undoTimer);
+  const t=document.createElement("div");t.className="toast undo";t.setAttribute("role","status");
+  t.innerHTML=`<span>${esc(msg)}</span><button type="button">Undo</button>`;document.body.appendChild(t);
+  t.querySelector("button").addEventListener("click",()=>{
+    S=JSON.parse(snap);save();t.remove();clearTimeout(undoTimer);
+    if(V.modal&&V.modal.type!=="dice")V.modal=null;V.edit=null;render();toast("Restored");});
+  undoTimer=setTimeout(()=>t.remove(),7000);
+}
+const snapshot=()=>JSON.stringify(S);
+function confirmThen(title,text,ok,run){V.menu=null;V.modal={type:"confirm",title,text,ok,run};V.focus=".overlay [data-closebtn]";render();}
+const ROUTES=["home","gm","newRuleset","edit","view","player","join","pview","conds"];
+const NEEDS_ID=["edit","view","pview"];
+const routeHash=(view,id)=>"#/"+view+(id?"/"+encodeURIComponent(id):"");
+function parseHash(){const m=location.hash.match(/^#\/(\w+)(?:\/([^/]+))?$/);if(!m||!ROUTES.includes(m[1]))return null;
+  const id=m[2]?decodeURIComponent(m[2]):null;if(NEEDS_ID.includes(m[1])&&!(id&&byId(id)))return{view:"home",id:null};return{view:m[1],id:NEEDS_ID.includes(m[1])?id:null};}
+function setHistory(push,view=V.view,id=V.id){try{const h=routeHash(view,id);if(location.hash===h)return;const url=siteURL()+h;push?history.pushState(null,"",url):history.replaceState(null,"",url);}catch(e){}}
+window.addEventListener("popstate",()=>{if(!S.user)return;const r=parseHash()||{view:"home",id:null};go(r.view,r.id,true);});
+function go(view,id=null,fromHistory=false){if(!fromHistory)setHistory(true,view,id);if(id!==V.id)V.openGroups=new Set();Object.assign(V,{repo:false,edit:null,joinAlready:false,joinRaw:"",view,id,editing:null,sideOpen:false,filter:"All",q:"",joinFound:null,joinErr:"",menu:null,modal:null,cq:"",rulingForm:false});render();$(".scroll")?.scrollTo(0,0);}
 
 function rulesFor(r){
   const list=OFFICIAL.map(o=>({...o,src:r.overrides[o.id]?"Modified":"Official",text:r.overrides[o.id]||o.text,orig:o.text}));
@@ -850,7 +997,7 @@ function crumbs(){
   if(V.view==="edit"&&r)c.push([null,"Edit "+r.name]);
   if(V.view==="view"&&r)c.push([null,r.name]);
   if(V.view==="join")c.push([null,"Join a campaign"]);
-  if(V.view==="conds")c.push([null,"Conditions"]);
+  if(V.view==="conds")c.push([null,"Conditions & terms"]);
   if(V.view==="pview"&&r)c.push([null,r.campaign]);
   return c.map(([v,l],i)=>(i?'<span class="crumb-sep">/</span>':"")+(v&&i<c.length-1?`<button class="crumb" data-go="${v}">${esc(l)}</button>`:`<span class="crumb here">${esc(l)}</span>`)).join("");
 }
@@ -870,7 +1017,7 @@ function sidebar(){
     ${plSet}
     <div class="nav-sec">Tools</div>
     <button class="nav" data-dice>${ic("dice")}Dice roller</button>
-    <button class="nav ${a("conds")}" data-go="conds">${ic("shield")}Conditions</button>
+    <button class="nav ${a("conds")}" data-go="conds">${ic("shield")}Conditions & terms</button>
     <div class="spacer"></div>
     <div class="who"><div class="av">${esc((me()[0]||"R").toUpperCase())}</div><div>${esc(me())}<small>${esc(S.user.email)}</small></div>
       <button class="iconbtn" id="logout" aria-label="Log out" title="Log out">${ic("out")}</button></div>
@@ -947,7 +1094,7 @@ function editPage(){
   <h2>Add a custom rule</h2>
   <form class="panel" id="customForm">
     <div class="two"><div><label class="lb" for="ct" style="margin-top:0">Rule name</label><input class="field" id="ct" required placeholder="e.g. Potions as a bonus action"></div>
-    <div><label class="lb" for="cc" style="margin-top:0">Category</label><select class="field" id="cc">${CATS.map(c=>`<option ${c==="Homebrew"?"selected":""}>${c}</option>`).join("")}</select></div></div>
+    <div><label class="lb" for="cc" style="margin-top:0">Category</label><select class="field" id="cc">${CATS.map(c=>`<option ${c==="Homebrew"?"selected":""}>${esc(c)}</option>`).join("")}</select></div></div>
     <label class="lb" for="cx">How it works</label><textarea class="field" id="cx" required placeholder="Describe the rule the way you'd explain it at the table."></textarea>
     <div class="row"><button class="btn">Add custom rule</button></div>
   </form>
@@ -958,17 +1105,26 @@ function editPage(){
   ${off}`;
 }
 
+function xrefFor(matches,hasRules){
+  const cs=CONDS.filter(c=>matches(c.name)).concat(CONDS.filter(c=>!matches(c.name)&&matches(c.sum+" "+c.fx.join(" ")))).slice(0,6);
+  const ts=TERMS.filter(t=>matches(t.name)).concat(TERMS.filter(t=>!matches(t.name)&&matches(t.def))).slice(0,6);
+  if(!cs.length&&!ts.length)return"";
+  return `<div class="xref no-print"><span class="hint">${hasRules?"Also matches":"Matching conditions and terms"}</span>
+    ${cs.map(c=>`<button class="xchip" data-cond="${c.id}"><b>${c.name}</b><span>Condition</span></button>`).join("")}
+    ${ts.map(t=>`<button class="xchip" data-term="${t.id}"><b>${esc(t.name)}</b><span>Term</span></button>`).join("")}</div>`;
+}
 function rulesList(r,gm=false){
   const rul=id=>(r.rulings||[]).filter(z=>z.rule===id).map(z=>`<div class="rul-inline"><b>GM ruling · ${fmtDate(z.date)}</b><p>${linkConds(esc(z.a))}</p></div>`).join("");
   let list=rulesFor(r);const f=V.filter,q=V.q.trim().toLowerCase();
   if(f==="Official")list=list.filter(x=>x.src==="Official");
   else if(f==="Changed by GM")list=list.filter(x=>x.src!=="Official");
   else if(CATS.includes(f))list=list.filter(x=>x.cat===f);
-  if(q)list=list.filter(x=>(x.title+" "+x.text).toLowerCase().includes(q));
+  const matches=makeMatcher(q);
+  if(q)list=list.filter(x=>matches(x.title+" "+x.text));
   const chips=["All","Changed by GM"].map(c=>`<button class="chip ${V.filter===c?"on":""}" data-filter="${c}" aria-pressed="${V.filter===c}">${c}</button>`).join("");
   const groups=CATS.map(cat=>{const items=list.filter(x=>x.cat===cat);if(!items.length)return"";
     const open=V.q.trim()||V.filter!=="All"||V.openGroups.has(cat);
-    return `<details class="grp" data-grp="${cat}" ${open?"open":""}><summary>${ic("chev",16,2.2).replace('class="i"','class="i chev"')}${cat}<span class="n">${items.length}</span>${(()=>{const c=items.filter(x=>x.src!=="Official").length;return c?`<span class="chg-pill">${c} changed</span>`:"";})()}</summary>
+    return `<details class="grp" data-grp="${esc(cat)}" ${open?"open":""}><summary>${ic("chev",16,2.2).replace('class="i"','class="i chev"')}${esc(cat)}<span class="n">${items.length}</span>${(()=>{const c=items.filter(x=>x.src!=="Official").length;return c?`<span class="chg-pill">${c} changed</span>`:"";})()}</summary>
       ${items.map(x=>{const d=HL&&x.src==="Modified"?diffWords(x.orig,x.text):null;
         const body=d?d.gm:HL&&x.src==="Custom"?markAll(x.text):esc(x.text), orig=d?d.official:esc(x.orig||"");
         if(gm&&isEditing("rule",x.id))return ruleEditor(r,x);
@@ -976,7 +1132,9 @@ function rulesList(r,gm=false){
         ${x.src==="Modified"?`<details class="orig"><summary>See the official rule</summary><p>${linkConds(orig)}</p></details>`:""}${rul(x.id)}</article>`;}).join("")}</details>`;}).join("");
   return `<div class="toolbar"><div class="search-row"><div class="searchbox">${ic("search",18)}<input class="field" id="q" placeholder="Search rules" value="${esc(V.q)}" aria-label="Search rules"></div><div class="chips" role="group" aria-label="Show">${chips}</div></div>${hlRow(r,r.owner===me())}</div>
   ${!V.q.trim()&&V.filter==="All"?`<div class="sec-tools no-print"><button class="act" data-allgrp="${V.openGroups.size?"close":"open"}">${ic("chev",15,2.2).replace('<svg','<svg style="transform:rotate('+(V.openGroups.size?-90:90)+'deg)"')}${V.openGroups.size?"Collapse all":"Expand all"}</button></div>`:""}
-  ${groups||empty("search","No rules match","Clear the search or pick another filter.",`<button class="btn ghost" data-clear>Clear search and filters</button>`)}`;
+  ${q?xrefFor(matches,!!groups):""}
+  ${groups||empty("search","No rules match","Clear the search or pick another filter.",`<button class="btn ghost" data-clear>Clear search and filters</button>`)}
+  <p class="hint" style="margin-top:14px">Official rules are summarized from the D&D 5e System Reference Document 5.1 by Wizards of the Coast (CC BY 4.0). Flanking is an optional rule from the Dungeon Master's Guide.</p>`;
 }
 
 function viewPage(){
@@ -1032,19 +1190,23 @@ function condCard(c){
     ${c.levels?`<ol class="lv">${c.levels.map(l=>`<li>${l}</li>`).join("")}</ol>`:""}
     <ul ${c.levels?'style="margin-top:8px"':""}>${c.fx.map(f=>`<li>${linkConds(f,c.id)}</li>`).join("")}</ul></article>`;
 }
+function termCard(t){return `<article class="cond" id="term-${t.id}"><h3>${esc(t.name)}</h3><p class="tdef">${linkConds(esc(t.def),t.id)}</p></article>`;}
 function condsPage(){
-  const q=V.cq.trim().toLowerCase();
-  const list=CONDS.filter(c=>!q||(c.name+" "+c.sum+" "+c.fx.join(" ")+" "+(c.levels||[]).join(" ")).toLowerCase().includes(q));
-  return `${head("shield","Conditions","What each condition does under the D&D 5e rules. Tap a condition name anywhere in your rules to see it.")}
-  <div class="toolbar"><div class="searchbox">${ic("search",18)}<input class="field" id="cq" placeholder="Search conditions" value="${esc(V.cq)}" aria-label="Search conditions"></div></div>
-  ${list.length?`<div class="cgrid">${list.map(condCard).join("")}</div>`:empty("search","No conditions match","Try a different word.","")}
+  const q=V.cq.trim(),matches=makeMatcher(q);
+  const list=CONDS.filter(c=>!q||matches(c.name+" "+c.sum+" "+c.fx.join(" ")+" "+(c.levels||[]).join(" ")));
+  const terms=TERMS.filter(t=>!q||matches(t.name+" "+t.def));
+  return `${head("shield","Conditions & terms","What each condition does, and what common D&D words mean. Tap an underlined word anywhere in your rules to see it.")}
+  <div class="toolbar"><div class="searchbox">${ic("search",18)}<input class="field" id="cq" placeholder="Search conditions and terms" value="${esc(V.cq)}" aria-label="Search conditions and terms"></div></div>
+  ${list.length?`<h2>Conditions</h2><div class="cgrid">${list.map(condCard).join("")}</div>`:""}
+  ${terms.length?`<h2>Common terms</h2><div class="cgrid">${terms.map(termCard).join("")}</div>`:""}
+  ${!list.length&&!terms.length?empty("search","Nothing matches","Try a different word.",""):""}
   <p class="hint" style="margin-top:24px">Summarized from the D&D 5e System Reference Document 5.1 by Wizards of the Coast, available under CC BY 4.0.</p>`;
 }
 function ruleEditor(r,x){
   const isCustom=x.src==="Custom", o=OFFICIAL.find(z=>z.id===x.id);
   return `<form class="edit-box no-print" id="ruleEditForm" data-rule="${x.id}" aria-label="Edit ${esc(x.title)}">
     ${isCustom?`<div class="two"><div><label class="lb" for="erTitle" style="margin-top:0">Rule name</label><input class="field" id="erTitle" required value="${esc(x.title)}"></div>
-      <div><label class="lb" for="erCat" style="margin-top:0">Category</label><select class="field" id="erCat">${CATS.map(c=>`<option ${c===x.cat?"selected":""}>${c}</option>`).join("")}</select></div></div>`
+      <div><label class="lb" for="erCat" style="margin-top:0">Category</label><select class="field" id="erCat">${CATS.map(c=>`<option ${c===x.cat?"selected":""}>${esc(c)}</option>`).join("")}</select></div></div>`
       :`<b style="font-size:17px">${esc(x.title)}</b><p class="orig-ref"><b>Official 5e:</b> ${esc(o.text)}</p>`}
     <label class="lb" for="erText" ${isCustom?"":'style="margin-top:0"'}>${isCustom?"How it works":"Your table's version"}</label>
     <textarea class="field" id="erText" required>${esc(x.text)}</textarea>
@@ -1104,7 +1266,8 @@ function resultBlock(r,small){
 function diceModal(){
   const d=V.dice, L=V.lastRoll, ps=myPresets(), pd=V.presetDraft||{};
   const dieBtns=DICE.map(n=>`<button class="die ${d.sides===n?"on":""}" data-sides="${n}" aria-pressed="${d.sides===n}">${ic("d"+n,24,1.6)}d${n}</button>`).join("");
-  const modes=`<div class="modes" role="group" aria-label="Mode for d20 rolls"><span class="hint" style="align-self:center">d20 rolls:</span>${[["normal","Normal"],["adv","Advantage"],["dis","Disadvantage"]].map(([k,l])=>`<button class="chip ${d.mode===k?"on":""}" data-mode="${k}" aria-pressed="${d.mode===k}">${l}</button>`).join("")}</div>`;
+  const modes=`<div class="modes" role="group" aria-label="Mode for d20 rolls"><span class="hint" style="align-self:center">d20 rolls:</span>${[["normal","Normal"],["adv","Advantage"],["dis","Disadvantage"]].map(([k,l])=>`<button class="chip ${d.mode===k?"on":""}" data-mode="${k}" aria-pressed="${d.mode===k}">${l}</button>`).join("")}</div>
+    <p class="hint" style="margin:6px 0 0">Advantage: roll two d20s and keep the higher. Disadvantage: keep the lower.</p>`;
   let res;
   if(!L) res=`<div class="lbl">Pick your dice and press Roll, or tap one of your saved rolls.</div>`;
   else if(L.kind==="one") res=resultBlock(L.r);
@@ -1129,11 +1292,11 @@ function diceModal(){
     <p class="fair">Every roll is completely random, generated by your device's secure random number generator.</p>
     <div class="dgrid" role="group" aria-label="Die type">${dieBtns}</div>
     <div class="dctl">
-      <div><label>Number of dice</label><div class="step"><button data-n="-1" aria-label="Fewer dice">${ic("minus",16,2.2)}</button><output aria-live="polite">${d.n}</output><button data-n="1" aria-label="More dice">${ic("plus",16,2.2)}</button></div></div>
-      <div><label>Modifier</label><div class="step"><button data-m="-1" aria-label="Lower modifier">${ic("minus",16,2.2)}</button><output aria-live="polite">${d.mod>0?"+"+d.mod:d.mod}</output><button data-m="1" aria-label="Raise modifier">${ic("plus",16,2.2)}</button></div></div>
+      <div><label for="diceN">Number of dice</label><div class="step"><button data-n="-1" aria-label="Fewer dice">${ic("minus",18,2.2)}</button><input id="diceN" class="stepin" type="text" inputmode="numeric" autocomplete="off" value="${d.n}"><button data-n="1" aria-label="More dice">${ic("plus",18,2.2)}</button></div></div>
+      <div><label for="diceM">Modifier</label><div class="step"><button data-m="-1" aria-label="Lower modifier">${ic("minus",18,2.2)}</button><input id="diceM" class="stepin" type="text" inputmode="numeric" autocomplete="off" value="${d.mod>0?"+"+d.mod:d.mod}"><button data-m="1" aria-label="Raise modifier">${ic("plus",18,2.2)}</button></div></div>
     </div>
     ${modes}
-    <button class="btn rollbtn" data-roll>${ic("dice",18)}Roll ${esc(exprLabel(trayExpr(),false))}</button>
+    <button class="btn rollbtn" data-roll>${ic("dice",18)}<span id="rollLabel">Roll ${esc(exprLabel(trayExpr(),false))}</span></button>
     <div class="dres ${V.fresh?"fresh":""}" aria-live="polite">${res}</div>
     ${saved}
     ${hist?`<div class="dhist"><b>Earlier rolls</b><ol>${hist}</ol></div>`:""}
@@ -1143,10 +1306,17 @@ function diceModal(){
 
 function modalHTML(){
   const m=V.modal;if(!m)return"";if(m.type==="dice")return diceModal();
+  if(m.type==="term"){const t=TERMS.find(x=>x.id===m.id);if(!t)return"";
+    return `<div class="overlay" data-close><div class="modal" role="dialog" aria-modal="true" aria-label="${esc(t.name)}">
+      <div style="display:flex;justify-content:flex-end;margin:-10px -10px -24px 0"><button class="iconbtn" data-closebtn aria-label="Close">${X()}</button></div>${termCard(t)}
+      <div class="row"><button class="btn ghost" data-go="conds">${ic("shield",16)}See all terms</button></div></div></div>`;}
+  if(m.type==="confirm")return `<div class="overlay" data-close data-role="gm"><div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="mh" aria-describedby="md">
+      <h3 id="mh">${esc(m.title)}</h3><p class="muted" id="md" style="margin:0">${esc(m.text)}</p>
+      <div class="row"><button class="btn danger" data-confirmok>${esc(m.ok)}</button><button class="btn ghost" data-closebtn>Cancel</button></div></div></div>`;
   if(m.type==="cond"){const c=CONDS.find(x=>x.id===m.id);if(!c)return"";
     return `<div class="overlay" data-close><div class="modal" role="dialog" aria-modal="true" aria-label="${c.name}">
       <div style="display:flex;justify-content:flex-end;margin:-10px -10px -24px 0"><button class="iconbtn" data-closebtn aria-label="Close">${X()}</button></div>${condCard(c)}
-      <div class="row"><button class="btn ghost" data-go="conds">${ic("shield",16)}See all conditions</button></div></div></div>`;}const r=byId(m.id);if(!r)return"";
+      <div class="row"><button class="btn ghost" data-go="conds">${ic("shield",16)}See all conditions & terms</button></div></div></div>`;}const r=byId(m.id);if(!r)return"";
   const role=m.type==="leave"?"pl":"gm";
   const wrap=inner=>`<div class="overlay" data-close data-role="${role}"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mh">${inner}</div></div>`;
   if(m.type==="share")return wrap(`<h3 id="mh">Share ${esc(r.campaign)}</h3>
@@ -1172,7 +1342,8 @@ function render(){
     Object.assign(V,{view:"join",id:null,modal:null,joinRaw:c,joinFound:null,joinErr:""});
     if(!r)V.joinErr="No campaign uses that invite link. Invites only work in the browser they were made in while Rulebook is a demo.";
     else if(S.joined.includes(r.id)){V.view="pview";V.id=r.id;}
-    else V.joinFound=r;}
+    else V.joinFound=r;
+    setHistory(false);}
   const pages={home:homePage,gm:gmPage,newRuleset:newRulesetPage,edit:editPage,view:viewPage,player:playerPage,join:joinPage,pview:pviewPage,conds:condsPage};
   const role=roleOf(V.view);
   root.innerHTML=`<div class="app">${sidebar()}
@@ -1189,7 +1360,7 @@ function coverRuleset(){return ["view","edit","pview"].includes(V.view)?byId(V.i
 function tabbar(role){
   const t=(go,icon,label,on,r)=>`<button data-go="${go}" ${r?`data-role="${r}"`:""} class="${on?"on":""}" ${on?'aria-current="page"':""}>${ic(icon,22)}<span>${label}</span></button>`;
   return `<nav class="tabbar" aria-label="Quick navigation">${t("home","home","Home",V.view==="home")}${t("gm","book","GM",role==="gm","gm")}
-    <button class="dicetab" data-dice>${ic("dice",22)}<span>Dice</span></button>${t("player","sword","Player",role==="pl","pl")}${t("conds","shield","Conditions",V.view==="conds")}</nav>`;
+    <button class="dicetab" data-dice>${ic("dice",22)}<span>Dice</span></button>${t("player","sword","Player",role==="pl","pl")}${t("conds","shield","Reference",V.view==="conds")}</nav>`;
 }
 function on(sel,fn){document.querySelectorAll("#root "+sel).forEach(el=>el.addEventListener("click",e=>fn(el,e)));}
 function bind(){
@@ -1197,10 +1368,18 @@ function bind(){
   on("[data-scrim]",()=>{V.sideOpen=false;render();});
   on("[data-dice]",()=>{V.menu=null;V.sideOpen=false;V.modal={type:"dice"};V.focus="[data-roll]";render();});
   on("[data-sides]",b=>{V.dice.sides=+b.dataset.sides;V.focus=`[data-sides="${b.dataset.sides}"]`;render();});
-  on("[data-n]",b=>{V.dice.n=Math.min(20,Math.max(1,V.dice.n+ +b.dataset.n));V.focus=`[data-n="${b.dataset.n}"]`;render();});
-  on("[data-m]",b=>{V.dice.mod=Math.min(30,Math.max(-10,V.dice.mod+ +b.dataset.m));V.focus=`[data-m="${b.dataset.m}"]`;render();});
+  on("[data-n]",b=>{readDiceInputs();V.dice.n=Math.min(20,Math.max(1,V.dice.n+ +b.dataset.n));V.focus=`[data-n="${b.dataset.n}"]`;render();});
+  on("[data-m]",b=>{readDiceInputs();V.dice.mod=Math.min(30,Math.max(-10,V.dice.mod+ +b.dataset.m));V.focus=`[data-m="${b.dataset.m}"]`;render();});
   on("[data-mode]",b=>{V.dice.mode=b.dataset.mode;V.focus=`[data-mode="${b.dataset.mode}"]`;render();});
-  on("[data-roll]",()=>{doRoll();V.focus="[data-roll]";render();});
+  const readDiceInputs=()=>{const n=parseInt(($("#diceN")?.value||"").replace(/[^\d-]/g,""),10),m=parseInt(($("#diceM")?.value||"").replace(/[^\d-]/g,""),10);
+    if(!isNaN(n))V.dice.n=Math.min(20,Math.max(1,n));if(!isNaN(m))V.dice.mod=Math.min(30,Math.max(-10,m));};
+  const rememberDice=()=>{try{localStorage.setItem("rulebook-dice",JSON.stringify(V.dice));}catch(e){}};
+  ["#diceN","#diceM"].forEach(sel=>{const el=$(sel);if(!el)return;
+    el.addEventListener("focus",()=>el.select());
+    el.addEventListener("input",()=>{readDiceInputs();const l=$("#rollLabel");if(l)l.textContent="Roll "+exprLabel(trayExpr(),false);});
+    el.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();readDiceInputs();rememberDice();doRoll();V.focus=sel;render();}});
+    el.addEventListener("blur",()=>{readDiceInputs();el.value=sel==="#diceM"?(V.dice.mod>0?"+"+V.dice.mod:V.dice.mod):V.dice.n;rememberDice();});});
+  on("[data-roll]",()=>{readDiceInputs();rememberDice();doRoll();V.focus="[data-roll]";render();});
   on("[data-clearrolls]",()=>{V.rolls=[];V.lastRoll=null;V.focus="[data-roll]";render();});
   on("[data-print]",()=>printRules());
   document.querySelectorAll("#root details.grp").forEach(d=>d.addEventListener("toggle",()=>{
@@ -1223,13 +1402,14 @@ function bind(){
     ry.addEventListener("input",()=>{const im=document.querySelector("#root .cover.photo img");if(im)im.style.objectPosition=`50% ${ry.value}%`;});}
   on("[data-repodone]",()=>{const r=coverRuleset();r.cover.y=+$("#repoY").value;V.repo=false;V.repoStart=null;save();render();toast("Cover saved");});
   on("[data-repocancel]",()=>{V.repo=false;V.repoStart=null;render();});
-  on("[data-coverremove]",()=>{const r=coverRuleset();r.cover=null;V.repo=false;save();render();toast("Cover photo removed");});
+  on("[data-coverremove]",()=>{const snap=snapshot();const r=coverRuleset();r.cover=null;V.repo=false;save();render();toastUndo("Cover photo removed",snap);});
   document.querySelectorAll("#root [data-hl]").forEach(cb=>cb.addEventListener("change",()=>{HL=cb.checked;try{localStorage.setItem("rulebook-hl",HL?"on":"off");}catch(e){}V.focus="[data-hl]";render();}));
+  on("[data-term]",b=>{V.menu=null;V.modal={type:"term",id:b.dataset.term};render();document.querySelector("#root .overlay .iconbtn")?.focus();});
   on("[data-cond]",b=>{V.menu=null;V.modal={type:"cond",id:b.dataset.cond};render();document.querySelector("#root .overlay .iconbtn")?.focus();});
   const cq=$("#cq");if(cq)cq.addEventListener("input",()=>{V.cq=cq.value;render();const n=$("#cq");n.focus();n.setSelectionRange(n.value.length,n.value.length);});
   on("[data-preset]",b=>{rollPreset(b.dataset.preset);V.focus=`[data-preset="${b.dataset.preset}"]`;render();});
   on("[data-critdmg]",()=>{critDamage();V.focus="[data-roll]";render();});
-  on("[data-delpreset]",b=>{S.presets[S.user.email]=myPresets().filter(p=>p.id!==b.dataset.delpreset);save();V.focus="[data-roll]";render();toast("Saved roll deleted");});
+  on("[data-delpreset]",b=>{const snap=snapshot();S.presets[S.user.email]=myPresets().filter(p=>p.id!==b.dataset.delpreset);save();V.focus="[data-roll]";render();toastUndo("Saved roll deleted",snap);});
   on("[data-newpreset]",()=>{const e=trayExpr(),l=exprLabel(e,false);V.presetForm=true;V.presetErr="";V.presetDraft={name:"",hit:e.terms[0].sides===20?l:"",dmg:e.terms[0].sides===20?"":l};V.focus="#pn";render();});
   on("[data-cancelpreset]",()=>{V.presetForm=false;V.presetDraft=null;V.presetErr="";V.focus="[data-newpreset]";render();});
   onSubmit("#presetForm",()=>{
@@ -1248,7 +1428,7 @@ function bind(){
   on("[data-editruling]",b=>{V.editing=null;V.rulingForm=false;V.edit={kind:"ruling",id:b.dataset.editruling};V.focus="#elA";render();});
   on("[data-ov]",()=>{V.edit=null;});
   on("[data-canceledit]",()=>{const e=V.edit;V.edit=null;V.focus=e?(e.kind==="rule"?`[data-editrule="${e.id}"]`:`[data-editruling="${e.id}"]`):null;render();});
-  on("[data-resetedit]",b=>{const r=byId(V.id);delete r.overrides[b.dataset.resetedit];V.edit=null;V.focus=`[data-editrule="${b.dataset.resetedit}"]`;save();render();toast("Official rule restored");});
+  on("[data-resetedit]",b=>{const snap=snapshot();const r=byId(V.id);delete r.overrides[b.dataset.resetedit];V.edit=null;V.focus=`[data-editrule="${b.dataset.resetedit}"]`;save();render();toastUndo("Official rule restored",snap);});
   onSubmit("#ruleEditForm",()=>{const r=byId(V.id),id=V.edit.id,text=$("#erText").value.trim();
     const c=r.custom.find(z=>z.id===id);
     if(c){c.title=$("#erTitle").value.trim();c.cat=$("#erCat").value;c.text=text;}
@@ -1257,11 +1437,13 @@ function bind(){
   onSubmit("#rulingEditForm",()=>{const r=byId(V.id),x=r.rulings.find(z=>z.id===V.edit.id);
     x.q=$("#elQ").value.trim();x.a=$("#elA").value.trim();x.rule=$("#elR").value;x.edited=new Date().toLocaleDateString("en-CA");
     V.edit=null;V.focus=`[data-editruling="${x.id}"]`;save();render();toast("Ruling updated");});
-  on("[data-delruling]",b=>{const r=byId(V.id);r.rulings=(r.rulings||[]).filter(x=>x.id!==b.dataset.delruling);save();render();toast("Ruling removed");});
+  on("[data-delruling]",b=>{const r=byId(V.id),x=(r.rulings||[]).find(z=>z.id===b.dataset.delruling);
+    confirmThen("Remove this ruling?",`“${x.q}” will be removed for you and your players.`,"Remove ruling",()=>{
+      const snap=snapshot();r.rulings=r.rulings.filter(z=>z.id!==x.id);save();render();toastUndo("Ruling removed",snap);});});
   onSubmit("#rulingForm",()=>{const r=byId(V.id);
     r.rulings=r.rulings||[];r.rulings.unshift({id:uid(),date:new Date().toLocaleDateString("en-CA"),q:$("#rq").value.trim(),a:$("#ra").value.trim(),rule:$("#rr").value});
     V.rulingForm=false;save();render();toast("Ruling logged");});
-  $("#logout")?.addEventListener("click",()=>{S.user=null;save();V.authMode="login";V.modal=null;render();});
+  $("#logout")?.addEventListener("click",()=>{try{history.replaceState(null,"",siteURL());}catch(e){}S.user=null;save();V.authMode="login";V.modal=null;render();});
   on("[data-go]",b=>go(b.dataset.go,b.dataset.id||null));
   on("[data-menu]",(b,e)=>{e.stopPropagation();V.menu=V.menu===b.dataset.menu?null:b.dataset.menu;render();});
   on("[data-share]",b=>{V.menu=null;V.modal={type:"share",id:b.dataset.share};render();});
@@ -1278,10 +1460,13 @@ function bind(){
   on("[data-cancel]",()=>{V.editing=null;render();});
   on("[data-saveov]",b=>{const r=byId(V.id),id=b.dataset.saveov,t=$("#ovText").value.trim(),o=OFFICIAL.find(x=>x.id===id);
     if(!t||t===o.text)delete r.overrides[id];else r.overrides[id]=t;V.editing=null;save();render();toast("Change saved");});
-  on("[data-reset]",b=>{delete byId(V.id).overrides[b.dataset.reset];save();render();toast("Official rule restored");});
+  on("[data-reset]",b=>{const snap=snapshot();delete byId(V.id).overrides[b.dataset.reset];save();render();toastUndo("Official rule restored",snap);});
   onSubmit("#customForm",()=>{
     byId(V.id).custom.push({id:uid(),title:$("#ct").value.trim(),cat:$("#cc").value,text:$("#cx").value.trim()});save();render();toast("Custom rule added");});
-  on("[data-delc]",b=>{const r=byId(V.id);r.custom=r.custom.filter(c=>c.id!==b.dataset.delc);save();render();toast("Custom rule removed");});
+  on("[data-delc]",b=>{const r=byId(V.id),c=r.custom.find(z=>z.id===b.dataset.delc);
+    confirmThen(`Remove “${c.title}”?`,"This custom rule will be removed from the ruleset for you and your players.","Remove rule",()=>{
+      const snap=snapshot();r.custom=r.custom.filter(z=>z.id!==c.id);save();render();toastUndo("Custom rule removed",snap);});});
+  on("[data-confirmok]",()=>{const f=V.modal&&V.modal.run;V.modal=null;if(f)f();else render();});
 
   onSubmit("#joinForm",()=>{
     const raw=$("#jl").value.trim();let c="";
@@ -1300,15 +1485,17 @@ function bind(){
   on("[data-closebtn]",()=>{V.modal=null;render();});
   on("[data-gen],[data-regen]",b=>{const r=byId(b.dataset.gen||b.dataset.regen);r.shareCode=code();save();render();toast("Link generated");});
   on("[data-copy]",async()=>{const i=$("#shareUrl");try{await navigator.clipboard.writeText(i.value);toast("Link copied");}catch(e){i.select();toast("Press Ctrl+C to copy");}});
-  on("[data-doleave]",b=>{const r=byId(b.dataset.doleave);S.joined=S.joined.filter(x=>x!==r.id);r.access=r.access.filter(a=>a!==me());V.modal=null;save();toast("Left campaign");go("player");});
-  on("[data-dodel]",b=>{const id=b.dataset.dodel;S.rulesets=S.rulesets.filter(r=>r.id!==id);S.joined=S.joined.filter(x=>x!==id);V.modal=null;save();toast("Ruleset deleted");go("gm");});
+  on("[data-doleave]",b=>{const snap=snapshot();const r=byId(b.dataset.doleave);S.joined=S.joined.filter(x=>x!==r.id);r.access=r.access.filter(a=>a!==me());V.modal=null;save();go("player");toastUndo("Left campaign",snap);});
+  on("[data-dodel]",b=>{const snap=snapshot();const id=b.dataset.dodel;S.rulesets=S.rulesets.filter(r=>r.id!==id);S.joined=S.joined.filter(x=>x!==id);V.modal=null;save();go("gm");toastUndo("Ruleset deleted",snap);});
 }
 document.addEventListener("click",e=>{if(V.menu&&!e.target.closest(".pop,[data-menu]")){V.menu=null;render();}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(V.menu){V.menu=null;render();}else if(V.modal){V.modal=null;render();}}});
 window.addEventListener("beforeprint",()=>{V.printing=true;document.querySelectorAll("details").forEach(d=>d.open=true);});
 window.addEventListener("afterprint",()=>{V.printing=false;render();});
 setTheme(curTheme(),false);
+if(S.user&&!V.pendingJoin){const r=parseHash();if(r){V.view=r.view;V.id=r.id;}}
 render();
+if(S.user)setHistory(false);
 </script>
 </body>
 </html>

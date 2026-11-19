@@ -1,0 +1,25 @@
+{
+  "name": "hcdd440_capstone_project",
+  "version": "1.0.0",
+  "description": "",
+  "main": "seed.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Craven9/HCDD440_CapStone_Project.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Craven9/HCDD440_CapStone_Project/issues"
+  },
+  "homepage": "https://github.com/Craven9/HCDD440_CapStone_Project#readme",
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "mongodb": "^7.9.0"
+  }
+}
