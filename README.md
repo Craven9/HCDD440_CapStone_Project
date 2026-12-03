@@ -2,7 +2,7 @@
 
 ## Project overview
 
-Rulebook is a browser-based demo for managing D&D 5e rulesets, house rules, campaign invites, GM rulings, and dice rolls. Most of the user interface and application logic currently lives in one file: [`index.html`](index.html).
+Rulebook is a browser-based demo for managing D&D 5e rulesets, house rules, campaign invites, GM rulings, and dice rolls. MongoDB Atlas stores shared rulesets and account data; Vercel serverless functions provide the API. Most of the user interface and application logic currently lives in one file: [`index.html`](index.html).
 
 ## Project files
 
@@ -50,11 +50,26 @@ In short: **user action → state update → render the selected page → attach
 
 ## Where data is stored
 
-Rulesets (rules, house rules, rulings, invite codes, players, and cover photos) are stored in MongoDB Atlas, in the `rulebook` database's `rulesets` collection. The page talks to the database only through `/api/rulesets`; the connection string never reaches the browser.
+The API connects to the `rulebook` database in MongoDB Atlas using the server-side `MONGODB_URI` environment variable. The connection string is never sent to the browser. The database contains these collections:
 
-- On page load, `loadCloud()` in `index.html` fetches every ruleset from the API. The database's copies replace the browser's copies.
-- Every `save()` also calls `syncRulesets()`, which sends any changed ruleset with `PUT` and any removed one with `DELETE`.
-- If the API can't be reached, for example when `index.html` is opened straight from a folder, the app falls back to `localStorage` (`rulebook-v1`) as before.
+| Collection | Contents |
+| --- | --- |
+| `rulesets` | Campaign rulesets, including house rules, GM rulings, invite codes, players, and cover photos. |
+| `users` | Account email, display name, password hash, and account-specific joined campaigns and dice presets. |
+| `sessions` | Hashed login tokens and their expiration dates. |
+| `officialRules`, `conditions`, `terms` | Reference data loaded by the seed script. |
+
+The browser currently reads and writes shared rulesets through `/api/rulesets`, account and session actions through `/api/auth`, and account-specific joined campaigns and dice presets through `/api/profile`. The reference collections are initialized by `npm run seed`; the page's built-in reference content remains in `index.html`.
+
+On startup, `loadCloud()` fetches rulesets from MongoDB. Those rulesets are combined with any local-only rulesets on the browser's first cloud sync. Subsequent saves send changed rulesets with `PUT` and removed rulesets with `DELETE`. If the API is unavailable (for example, when opening `index.html` directly from a folder), the app continues using browser `localStorage` (`rulebook-v1`). Changes made while offline remain browser-local and are not shared with MongoDB.
+
+### API routes
+
+| Route | Methods | Purpose |
+| --- | --- | --- |
+| `/api/rulesets` | `GET`, `PUT`, `DELETE` | List rulesets; create or update a ruleset; delete a ruleset. `PUT` and `DELETE` require a login. |
+| `/api/auth` | `POST` | Sign up (`action: "signup"`), log in (`"login"`), start a demo session (`"demo"`), or log out (`"logout"`). |
+| `/api/profile` | `GET`, `PUT` | Load or save the logged-in user's joined campaign IDs and dice presets. Requires a login. |
 
 ### Accounts
 
@@ -71,14 +86,18 @@ Display settings (theme, highlight toggle, last dice tray setup) still live only
 
 ## Running it with the database
 
-1. In Atlas, create a database user and allow network access from `0.0.0.0/0` (Vercel has no fixed IP addresses).
-2. Create a `.env` file in the project folder (it is ignored by Git):
+Requirements: Node.js 20 or newer, an Atlas cluster, and the Vercel CLI (`npm install -g vercel`) for local API development.
+
+1. In Atlas, create a database user with a strong password and grant it access to the project database. Configure Atlas Network Access so the app's host can reach the cluster. Vercel functions do not have fixed outbound IP addresses; if you allow `0.0.0.0/0`, use a strong database password and restrict the database user's permissions.
+2. Create a `.env` file in the project folder (`.env` is ignored by Git):
    ```
    MONGODB_URI=mongodb+srv://USER:PASSWORD@CLUSTER.mongodb.net/?retryWrites=true&w=majority
    ```
-3. `npm install`, then `npm run seed` to load the official rules, conditions, terms, and the sample Emberfall campaign.
-4. `npm run dev` (runs `vercel dev`) and open http://localhost:3000. Live Server or opening the file directly cannot run the `/api` function.
-5. For the deployed site, add the same `MONGODB_URI` under Vercel → Project → Settings → Environment Variables, then redeploy.
+   Replace the placeholders with your Atlas connection details. Keep this value private and do not commit it.
+3. Run `npm install` to install the MongoDB driver and other project dependencies.
+4. Run `npm run seed` to load the official rules, conditions, terms, and sample Emberfall campaign into the `rulebook` database. The script can be run again: reference collections are replaced and the sample campaign is updated rather than duplicated.
+5. Run `npm run dev` and open http://localhost:3000. This starts `vercel dev`, which serves the site and `/api` functions together. Live Server or opening the file directly cannot run the API.
+6. For deployment, add `MONGODB_URI` in Vercel → Project → Settings → Environment Variables for the environments you use, then redeploy. Do not put the connection string in `index.html` or any client-side file.
 
 ## Suggested reading order
 
