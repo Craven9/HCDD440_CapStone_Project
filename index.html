@@ -778,7 +778,7 @@ let TOKEN=null;try{TOKEN=localStorage.getItem("rulebook-token");}catch(e){}
 function setToken(t){TOKEN=t||null;try{t?localStorage.setItem("rulebook-token",t):localStorage.removeItem("rulebook-token");}catch(e){}}
 const authHeader=()=>TOKEN?{Authorization:"Bearer "+TOKEN}:{};
 // The server no longer recognizes this login (expired or signed out elsewhere)
-function sessionEnded(){if(!S.user)return;setToken(null);S.user=null;save();V.authMode="login";V.modal=null;render();const e=$("#aerr");if(e)e.textContent="Your session ended. Log in again to keep saving.";}
+function sessionEnded(){if(!S.user)return;setToken(null);S.user=null;if(cloud)S.joined=[];resetProfile();save();V.authMode="login";V.modal=null;render();const e=$("#aerr");if(e)e.textContent="Your session ended. Log in again to keep saving.";}
 function cloudFail(){if(!syncWarned){syncWarned=true;toast("Couldn't save to the database. Your changes are kept in this browser.");}}
 function syncRulesets(){
   if(!cloud||!TOKEN)return;
@@ -815,11 +815,41 @@ async function loadCloud(){
     S.users={};if(S.user&&!TOKEN)S.user=null;
     save();
     // A link to a ruleset that only exists in the database can open now that it has loaded
+    await loadProfile();
     if(S.user&&!V.pendingJoin&&V.view==="home"&&!V.modal){const r=parseHash(startHash);if(r&&r.view!=="home"){V.view=r.view;V.id=r.id;setHistory(false);}}
   }catch(e){}
   finally{cloudReady=true;render();}
 }
-function save(){syncRulesets();try{localStorage.setItem("rulebook-v1",JSON.stringify(S));return true;}catch(e){return false;}}
+// Joined campaigns and dice presets belong to the logged-in account and are kept in its
+// `users` document through /api/profile, so they follow the user to any device.
+let profileLoaded=false,profileSynced=null;
+const myProfile=()=>({joined:S.joined,presets:(S.user&&S.presets[S.user.email])||[]});
+function resetProfile(){profileLoaded=false;profileSynced=null;}
+async function loadProfile(){
+  resetProfile();if(!cloud||!TOKEN||!S.user)return;
+  try{
+    const res=await fetch("/api/profile",{headers:authHeader(),cache:"no-store"});
+    if(res.status===401){sessionEnded();return;}
+    if(!res.ok)return;
+    const p=await res.json();
+    if(p.joined||p.presets){
+      // The account already has saved settings: they replace this browser's
+      S.joined=(p.joined||[]).filter(id=>S.rulesets.some(r=>r.id===id));
+      S.presets[S.user.email]=p.presets||[];
+      profileSynced=JSON.stringify({joined:p.joined||[],presets:p.presets||[]});
+    }
+    profileLoaded=true;save();render();
+  }catch(e){}
+}
+function syncProfile(){
+  if(!cloud||!TOKEN||!S.user||!profileLoaded)return;
+  const j=JSON.stringify(myProfile());if(j===profileSynced)return;
+  const prev=profileSynced;profileSynced=j;
+  fetch("/api/profile",{method:"PUT",headers:Object.assign({"Content-Type":"application/json"},authHeader()),body:j})
+    .then(x=>{if(!x.ok)throw x.status;})
+    .catch(st=>{if(profileSynced===j)profileSynced=prev;if(st===401)sessionEnded();else cloudFail();});
+}
+function save(){syncRulesets();syncProfile();try{localStorage.setItem("rulebook-v1",JSON.stringify(S));return true;}catch(e){return false;}}
 
 const joinParam=(new URLSearchParams(location.search).get("join")||"").trim().toUpperCase();
 if(joinParam){try{history.replaceState(null,"",siteURL());}catch(e){}}
@@ -1034,7 +1064,7 @@ async function authApi(action,data={}){
     return {ok:res.ok,...body};
   }catch(e){return null;}
 }
-function signedIn(r){setToken(r.token);S.users={};S.user=r.user;V.authStep=1;V.pending=null;save();go("home");}
+function signedIn(r){setToken(r.token);S.users={};S.user=r.user;V.authStep=1;V.pending=null;resetProfile();save();go("home");loadProfile();}
 function demoPresets(){if(!S.presets["demo@rulebook.app"]) S.presets["demo@rulebook.app"]=[{id:uid(),name:"Longsword",hit:"1d20+5",dmg:"1d8+3"},{id:uid(),name:"Fire Bolt",hit:"1d20+5",dmg:"1d10"},{id:uid(),name:"Stealth check",hit:"1d20+4",dmg:""}];}
 let authBusy=false;
 async function busyAuth(btn,fn){
@@ -1538,7 +1568,7 @@ function bind(){
   onSubmit("#rulingForm",()=>{const r=byId(V.id);
     r.rulings=r.rulings||[];r.rulings.unshift({id:uid(),date:new Date().toLocaleDateString("en-CA"),q:$("#rq").value.trim(),a:$("#ra").value.trim(),rule:$("#rr").value});
     V.rulingForm=false;save();render();toast("Ruling logged");});
-  $("#logout")?.addEventListener("click",()=>{try{history.replaceState(null,"",siteURL());}catch(e){}if(TOKEN)authApi("logout").finally(()=>setToken(null));S.user=null;save();V.authMode="login";V.modal=null;render();});
+  $("#logout")?.addEventListener("click",()=>{try{history.replaceState(null,"",siteURL());}catch(e){}if(TOKEN)authApi("logout").finally(()=>setToken(null));S.user=null;if(cloud)S.joined=[];resetProfile();save();V.authMode="login";V.modal=null;render();});
   on("[data-go]",b=>go(b.dataset.go,b.dataset.id||null));
   on("[data-menu]",(b,e)=>{e.stopPropagation();V.menu=V.menu===b.dataset.menu?null:b.dataset.menu;render();});
   on("[data-share]",b=>{V.menu=null;V.modal={type:"share",id:b.dataset.share};render();});
