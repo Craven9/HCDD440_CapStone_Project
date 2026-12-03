@@ -774,23 +774,28 @@ S.rulesets.forEach(r=>{if(!r.rulings)r.rulings=r.id==="rs-ember"?EMBER_RULINGS.m
 // (for example, index.html opened straight from a folder), the app keeps working from localStorage.
 const API="/api/rulesets";
 let cloud=false,cloudReady=false,synced={},syncWarned=false;
+let TOKEN=null;try{TOKEN=localStorage.getItem("rulebook-token");}catch(e){}
+function setToken(t){TOKEN=t||null;try{t?localStorage.setItem("rulebook-token",t):localStorage.removeItem("rulebook-token");}catch(e){}}
+const authHeader=()=>TOKEN?{Authorization:"Bearer "+TOKEN}:{};
+// The server no longer recognizes this login (expired or signed out elsewhere)
+function sessionEnded(){if(!S.user)return;setToken(null);S.user=null;save();V.authMode="login";V.modal=null;render();const e=$("#aerr");if(e)e.textContent="Your session ended. Log in again to keep saving.";}
 function cloudFail(){if(!syncWarned){syncWarned=true;toast("Couldn't save to the database. Your changes are kept in this browser.");}}
 function syncRulesets(){
-  if(!cloud)return;
+  if(!cloud||!TOKEN)return;
   const now={};
   S.rulesets.forEach(r=>{
     const j=JSON.stringify(r);now[r.id]=j;if(synced[r.id]===j)return;
     const prev=synced[r.id];synced[r.id]=j;
-    fetch(API+"?id="+encodeURIComponent(r.id),{method:"PUT",headers:{"Content-Type":"application/json"},body:j})
+    fetch(API+"?id="+encodeURIComponent(r.id),{method:"PUT",headers:Object.assign({"Content-Type":"application/json"},authHeader()),body:j})
       .then(x=>{if(!x.ok)throw x.status;syncWarned=false;})
-      .catch(()=>{if(synced[r.id]===j){if(prev===undefined)delete synced[r.id];else synced[r.id]=prev;}cloudFail();});
+      .catch(st=>{if(synced[r.id]===j){if(prev===undefined)delete synced[r.id];else synced[r.id]=prev;}if(st===401)sessionEnded();else cloudFail();});
   });
   Object.keys(synced).forEach(id=>{
     if(id in now)return;
     const prev=synced[id];delete synced[id];
-    fetch(API+"?id="+encodeURIComponent(id),{method:"DELETE"})
+    fetch(API+"?id="+encodeURIComponent(id),{method:"DELETE",headers:authHeader()})
       .then(x=>{if(!x.ok)throw x.status;})
-      .catch(()=>{if(!(id in synced))synced[id]=prev;cloudFail();});
+      .catch(st=>{if(!(id in synced))synced[id]=prev;if(st===401)sessionEnded();else cloudFail();});
   });
 }
 // Runs once at startup: the database's rulesets replace this browser's copies.
@@ -805,7 +810,10 @@ async function loadCloud(){
     list.forEach(r=>{if(!r.rulings)r.rulings=[];synced[r.id]=JSON.stringify(r);});
     S.rulesets=list.concat(localOnly);
     S.joined=S.joined.filter(id=>S.rulesets.some(r=>r.id===id));
-    S.cloudSynced=true;cloud=true;save();
+    S.cloudSynced=true;cloud=true;
+    // Accounts now live in the database: forget browser-only accounts and their plain-text passwords
+    S.users={};if(S.user&&!TOKEN)S.user=null;
+    save();
     // A link to a ruleset that only exists in the database can open now that it has loaded
     if(S.user&&!V.pendingJoin&&V.view==="home"&&!V.modal){const r=parseHash(startHash);if(r&&r.view!=="home"){V.view=r.view;V.id=r.id;setHistory(false);}}
   }catch(e){}
@@ -1000,7 +1008,7 @@ function authView(){
     <h1>${login?"Welcome back to the table":"Create your account"}</h1>
     <p class="sub">Keep your group's D&D rules, house rules and all, in one shared place.</p>
     ${V.pendingJoin?`<div class="demo-note" style="background:var(--gm-soft)">${ic("link",18)}<div>You've been invited to a campaign. Log in or try the demo, and we'll take you straight to it.</div></div>`:""}
-    <div class="demo-note">${ic("info",18)}<div><b>This is a demo.</b> Accounts are saved only in this browser, so please don't use a real password. Rulesets are shared through the Rulebook database.</div></div>
+    <div class="demo-note">${ic("info",18)}<div><b>This is a class demo.</b> Passwords are stored securely, but please use one you don't use anywhere else.</div></div>
     <form id="authForm">
       <label class="lb" for="em">Email</label>
       <input class="field" id="em" type="email" required placeholder="you@example.com" autocomplete="email">
@@ -1014,28 +1022,65 @@ function authView(){
     <p class="swap">${login?"New here?":"Already have an account?"} <button class="linkbtn" id="swapAuth">${login?"Create an account":"Log in"}</button></p>
   </div>${authArt()}</div>`;
 }
+// Accounts live in MongoDB through /api/auth. Passwords are hashed on the server and never kept in
+// this browser; the browser keeps only a login token. If the API can't be reached (for example,
+// index.html opened straight from a folder), sign-in falls back to the old browser-only demo.
+async function authApi(action,data={}){
+  try{
+    const res=await fetch("/api/auth",{method:"POST",headers:Object.assign({"Content-Type":"application/json"},authHeader()),body:JSON.stringify(Object.assign({action},data))});
+    if(!(res.headers.get("content-type")||"").includes("json"))return null;
+    const body=await res.json();
+    if(res.status>=500)return {ok:false,error:body.error||"Something went wrong on the server. Try again."};
+    return {ok:res.ok,...body};
+  }catch(e){return null;}
+}
+function signedIn(r){setToken(r.token);S.users={};S.user=r.user;V.authStep=1;V.pending=null;save();go("home");}
+function demoPresets(){if(!S.presets["demo@rulebook.app"]) S.presets["demo@rulebook.app"]=[{id:uid(),name:"Longsword",hit:"1d20+5",dmg:"1d8+3"},{id:uid(),name:"Fire Bolt",hit:"1d20+5",dmg:"1d10"},{id:uid(),name:"Stealth check",hit:"1d20+4",dmg:""}];}
+let authBusy=false;
+async function busyAuth(btn,fn){
+  if(authBusy)return;authBusy=true;const err=$("#aerr");if(err)err.textContent="";
+  const label=btn?btn.textContent:"";if(btn){btn.disabled=true;btn.textContent="Please wait…";}
+  try{await fn();}finally{authBusy=false;if(btn&&btn.isConnected){btn.disabled=false;btn.textContent=label;}}
+}
 function bindAuth(){
   $("#swapAuth")?.addEventListener("click",()=>{V.authMode=V.authMode==="login"?"signup":"login";render();});
-  $("#demoBtn")?.addEventListener("click",()=>{
+  $("#demoBtn")?.addEventListener("click",e=>busyAuth(e.currentTarget,async()=>{
+    const r=await authApi("demo");
+    demoPresets();
+    if(r&&r.ok){
+      if(!S.rulesets.some(x=>x.owner==="Demo GM")) S.rulesets.push(demoRuleset("Demo GM"));
+      return signedIn(r);}
+    if(r){$("#aerr").textContent=r.error;return;}
+    // Offline fallback
     S.user={email:"demo@rulebook.app",name:"Demo GM"};
-    if(!S.rulesets.some(r=>r.owner==="Demo GM")) S.rulesets.push(demoRuleset("Demo GM"));
-    if(!S.presets["demo@rulebook.app"]) S.presets["demo@rulebook.app"]=[{id:uid(),name:"Longsword",hit:"1d20+5",dmg:"1d8+3"},{id:uid(),name:"Fire Bolt",hit:"1d20+5",dmg:"1d10"},{id:uid(),name:"Stealth check",hit:"1d20+4",dmg:""}];
-    save();go("home");});
-  onSubmit("#authForm",()=>{
+    if(!S.rulesets.some(x=>x.owner==="Demo GM")) S.rulesets.push(demoRuleset("Demo GM"));
+    save();go("home");}));
+  onSubmit("#authForm",()=>busyAuth($("#authForm .btn:not(.ghost)"),async()=>{
     const em=$("#em").value.trim().toLowerCase(),pw=$("#pw").value;
     if(V.authMode==="login"){
+      const r=await authApi("login",{email:em,password:pw});
+      if(r&&r.ok)return signedIn(r);
+      if(r){$("#aerr").textContent=r.error;return;}
+      // Offline fallback: browser-only accounts
       const u=S.users[em];
-      if(!u){$("#aerr").textContent="No account uses that email. Create an account instead.";return;}
-      if(u.pw!==pw){$("#aerr").textContent="That password doesn't match this account.";return;}
+      if(!u||u.pw!==pw){$("#aerr").textContent="That email and password don't match an account.";return;}
       S.user={email:em,name:u.name};save();go("home");
     }else{
-      if(S.users[em]){$("#aerr").textContent="An account already uses that email. Log in instead.";return;}
+      if(!cloud&&S.users[em]){$("#aerr").textContent="An account already uses that email. Log in instead.";return;}
       V.pending={em,pw};V.authStep=2;render();$("#dn")?.focus();
-    }});
-  onSubmit("#setupForm",()=>{
+    }}));
+  onSubmit("#setupForm",()=>busyAuth($("#setupForm .btn"),async()=>{
     const name=$("#dn").value.trim();if(!name)return;
-    S.users[V.pending.em]={pw:V.pending.pw,name};S.user={email:V.pending.em,name};
-    V.authStep=1;V.pending=null;save();go("home");});
+    const {em,pw}=V.pending;
+    const r=await authApi("signup",{email:em,password:pw,name});
+    if(r&&r.ok)return signedIn(r);
+    if(r){
+      if(/email/i.test(r.error||"")){V.authStep=1;V.pending=null;render();$("#em").value=em;$("#aerr").textContent=r.error;}
+      else $("#aerr").textContent=r.error;
+      return;}
+    // Offline fallback
+    S.users[em]={pw,name};S.user={email:em,name};
+    V.authStep=1;V.pending=null;save();go("home");}));
 }
 
 /* ---------- Shell ---------- */
@@ -1493,7 +1538,7 @@ function bind(){
   onSubmit("#rulingForm",()=>{const r=byId(V.id);
     r.rulings=r.rulings||[];r.rulings.unshift({id:uid(),date:new Date().toLocaleDateString("en-CA"),q:$("#rq").value.trim(),a:$("#ra").value.trim(),rule:$("#rr").value});
     V.rulingForm=false;save();render();toast("Ruling logged");});
-  $("#logout")?.addEventListener("click",()=>{try{history.replaceState(null,"",siteURL());}catch(e){}S.user=null;save();V.authMode="login";V.modal=null;render();});
+  $("#logout")?.addEventListener("click",()=>{try{history.replaceState(null,"",siteURL());}catch(e){}if(TOKEN)authApi("logout").finally(()=>setToken(null));S.user=null;save();V.authMode="login";V.modal=null;render();});
   on("[data-go]",b=>go(b.dataset.go,b.dataset.id||null));
   on("[data-menu]",(b,e)=>{e.stopPropagation();V.menu=V.menu===b.dataset.menu?null:b.dataset.menu;render();});
   on("[data-share]",b=>{V.menu=null;V.modal={type:"share",id:b.dataset.share};render();});

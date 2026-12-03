@@ -4,10 +4,13 @@
 //   PUT    /api/rulesets?id=ID    → create or replace that ruleset (JSON body)
 //   DELETE /api/rulesets?id=ID    → delete that ruleset
 //
-// Note: the app's sign-in is still a browser-only demo, so this API does not
-// check who is calling it. Don't put anything private in a ruleset.
+// PUT and DELETE need a logged-in user (Authorization: Bearer <token> from /api/auth).
+// The GM who created a ruleset (ownerEmail) can change anything in it. Anyone else
+// can only change its player list, which is how joining and leaving a campaign work.
+// Rulesets with no ownerEmail (the seeded sample) can be edited by any logged-in user.
 const getDb = require("../lib/db");
 const { idFilter, toDoc, toApp } = require("../lib/rulesets");
+const { currentUser } = require("../lib/auth");
 
 module.exports = async (req, res) => {
   res.setHeader("Cache-Control", "no-store");
@@ -20,21 +23,35 @@ module.exports = async (req, res) => {
       return res.status(200).json(docs.map(toApp));
     }
 
+    let user = null;
+    if (req.method === "PUT" || req.method === "DELETE") {
+      user = await currentUser(await getDb(), req);
+      if (!user) return res.status(401).json({ error: "Log in to save changes" });
+    }
+
     if (req.method === "PUT") {
       const body = req.body;
       if (!id || !body || typeof body !== "object" || body.id !== id || !body.name) {
         return res.status(400).json({ error: "Send a ruleset with an id and a name" });
       }
-      await rulesets.updateOne(
-        idFilter(id),
-        { $set: { ...toDoc(body), updatedAt: new Date() }, $setOnInsert: { createdAt: new Date() } },
-        { upsert: true }
-      );
+      const existing = await rulesets.findOne(idFilter(id), { projection: { ownerEmail: 1 } });
+      const doc = toDoc(body);
+      if (!existing) {
+        await rulesets.insertOne({ ...idFilter(id), ...doc, ownerEmail: user.email, createdAt: new Date(), updatedAt: new Date() });
+      } else if (!existing.ownerEmail || existing.ownerEmail === user.email) {
+        await rulesets.updateOne(idFilter(id), { $set: { ...doc, updatedAt: new Date() } });
+      } else {
+        await rulesets.updateOne(idFilter(id), { $set: { players: doc.players, updatedAt: new Date() } });
+      }
       return res.status(200).json({ ok: true });
     }
 
     if (req.method === "DELETE") {
       if (!id) return res.status(400).json({ error: "Missing id" });
+      const existing = await rulesets.findOne(idFilter(id), { projection: { ownerEmail: 1 } });
+      if (existing && existing.ownerEmail && existing.ownerEmail !== user.email) {
+        return res.status(403).json({ error: "Only the GM who made this ruleset can delete it" });
+      }
       await rulesets.deleteOne(idFilter(id));
       return res.status(200).json({ ok: true });
     }

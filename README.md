@@ -11,6 +11,8 @@ Rulebook is a browser-based demo for managing D&D 5e rulesets, house rules, camp
 | [`index.html`](index.html) | The complete demo interface: styles, page templates, application state, navigation, and event handlers. |
 | [`seed-data.json`](seed-data.json) | Starting rules, conditions, terms, and sample campaign data for MongoDB seeding. |
 | [`seed.js`](seed.js) | Loads `seed-data.json` into MongoDB. It requires `MONGODB_URI` in the environment. |
+| [`api/auth.js`](api/auth.js) | Vercel serverless function at `/api/auth`: sign up, log in, demo login, and log out. |
+| [`lib/auth.js`](lib/auth.js) | Password hashing (scrypt, from Node's built-in `crypto`) and login sessions. |
 | [`api/rulesets.js`](api/rulesets.js) | Vercel serverless function at `/api/rulesets`. Reads, saves, and deletes rulesets in MongoDB. |
 | [`lib/db.js`](lib/db.js) | Opens one shared MongoDB connection for the API, using `MONGODB_URI`. |
 | [`lib/rulesets.js`](lib/rulesets.js) | Converts rulesets between the shape `index.html` uses and the shape stored in MongoDB. |
@@ -53,7 +55,16 @@ Rulesets (rules, house rules, rulings, invite codes, players, and cover photos) 
 - Every `save()` also calls `syncRulesets()`, which sends any changed ruleset with `PUT` and any removed one with `DELETE`.
 - If the API can't be reached, for example when `index.html` is opened straight from a folder, the app falls back to `localStorage` (`rulebook-v1`) as before.
 
-Accounts, dice presets, joined campaigns, and display settings still live only in the browser's `localStorage`. The sign-in flow is a demo, not real authentication, and the API does not check who is calling it, so do not enter a real password or put anything private in a ruleset.
+### Accounts
+
+Accounts are stored in the `users` collection as `{ email, name, passwordHash, createdAt }`.
+
+- **Passwords are never stored as typed.** Each one gets a random salt and is hashed with scrypt on the server, so the database holds only `scrypt$<salt>$<hash>`. Nobody, including us, can read a password back out of it.
+- **Logging in** checks the typed password against that hash. A wrong email and a wrong password get the same message, so the form doesn't reveal who has an account.
+- **Sessions:** a successful sign-up or log-in returns a random token. The browser keeps it in `localStorage` (`rulebook-token`) and sends it with every save. The database keeps only a SHA-256 of the token in the `sessions` collection, which expires after 30 days. Logging out deletes it.
+- **Ruleset permissions:** saving or deleting a ruleset requires a valid login. The GM who created a ruleset (`ownerEmail`) can change anything in it; other users can only change its player list, which is how joining and leaving work. Rulesets with no `ownerEmail`, such as the seeded sample, can be edited by any logged-in user.
+
+Dice presets, joined campaigns, and display settings still live only in the browser's `localStorage`. If the API can't be reached, sign-in falls back to the old browser-only demo accounts.
 
 ## Running it with the database
 
