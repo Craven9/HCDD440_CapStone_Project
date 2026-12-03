@@ -1,0 +1,51 @@
+// api/rulesets.js — Vercel serverless function at /api/rulesets
+//
+//   GET    /api/rulesets          → every ruleset (in the shape index.html uses)
+//   PUT    /api/rulesets?id=ID    → create or replace that ruleset (JSON body)
+//   DELETE /api/rulesets?id=ID    → delete that ruleset
+//
+// Note: the app's sign-in is still a browser-only demo, so this API does not
+// check who is calling it. Don't put anything private in a ruleset.
+const getDb = require("../lib/db");
+const { idFilter, toDoc, toApp } = require("../lib/rulesets");
+
+module.exports = async (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  try {
+    const rulesets = (await getDb()).collection("rulesets");
+    const id = typeof req.query.id === "string" ? req.query.id : "";
+
+    if (req.method === "GET") {
+      const docs = await rulesets.find().sort({ createdAt: 1 }).toArray();
+      return res.status(200).json(docs.map(toApp));
+    }
+
+    if (req.method === "PUT") {
+      const body = req.body;
+      if (!id || !body || typeof body !== "object" || body.id !== id || !body.name) {
+        return res.status(400).json({ error: "Send a ruleset with an id and a name" });
+      }
+      await rulesets.updateOne(
+        idFilter(id),
+        { $set: { ...toDoc(body), updatedAt: new Date() }, $setOnInsert: { createdAt: new Date() } },
+        { upsert: true }
+      );
+      return res.status(200).json({ ok: true });
+    }
+
+    if (req.method === "DELETE") {
+      if (!id) return res.status(400).json({ error: "Missing id" });
+      await rulesets.deleteOne(idFilter(id));
+      return res.status(200).json({ ok: true });
+    }
+
+    res.setHeader("Allow", "GET, PUT, DELETE");
+    return res.status(405).json({ error: "Method not allowed" });
+  } catch (err) {
+    if (err && err.code === 11000) {
+      return res.status(409).json({ error: "That invite code is already used by another ruleset" });
+    }
+    console.error(err);
+    return res.status(500).json({ error: "Database error" });
+  }
+};

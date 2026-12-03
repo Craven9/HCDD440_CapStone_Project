@@ -11,7 +11,10 @@ Rulebook is a browser-based demo for managing D&D 5e rulesets, house rules, camp
 | [`index.html`](index.html) | The complete demo interface: styles, page templates, application state, navigation, and event handlers. |
 | [`seed-data.json`](seed-data.json) | Starting rules, conditions, terms, and sample campaign data for MongoDB seeding. |
 | [`seed.js`](seed.js) | Loads `seed-data.json` into MongoDB. It requires `MONGODB_URI` in the environment. |
-| [`package.json`](package.json) | Lists the Node.js dependencies used by the seed script. |
+| [`api/rulesets.js`](api/rulesets.js) | Vercel serverless function at `/api/rulesets`. Reads, saves, and deletes rulesets in MongoDB. |
+| [`lib/db.js`](lib/db.js) | Opens one shared MongoDB connection for the API, using `MONGODB_URI`. |
+| [`lib/rulesets.js`](lib/rulesets.js) | Converts rulesets between the shape `index.html` uses and the shape stored in MongoDB. |
+| [`package.json`](package.json) | Lists the Node.js dependencies used by the API and the seed script. |
 
 ## Guide to `index.html`
 
@@ -44,11 +47,24 @@ In short: **user action → state update → render the selected page → attach
 
 ## Where data is stored
 
-The current browser demo stores its application data in `localStorage` under `rulebook-v1`; dice settings and display preferences use separate keys. This means demo data is local to that browser and is not automatically shared across users or devices.
+Rulesets (rules, house rules, rulings, invite codes, players, and cover photos) are stored in MongoDB Atlas, in the `rulebook` database's `rulesets` collection. The page talks to the database only through `/api/rulesets`; the connection string never reaches the browser.
 
-`seed.js` is a separate MongoDB seeding script. Although it prepares sample data in MongoDB, the current `index.html` reads and writes its demo data through browser `localStorage`; do not assume the website is connected to MongoDB.
+- On page load, `loadCloud()` in `index.html` fetches every ruleset from the API. The database's copies replace the browser's copies.
+- Every `save()` also calls `syncRulesets()`, which sends any changed ruleset with `PUT` and any removed one with `DELETE`.
+- If the API can't be reached, for example when `index.html` is opened straight from a folder, the app falls back to `localStorage` (`rulebook-v1`) as before.
 
-The sign-in flow is also part of the browser demo, not production authentication. Do not enter a real password.
+Accounts, dice presets, joined campaigns, and display settings still live only in the browser's `localStorage`. The sign-in flow is a demo, not real authentication, and the API does not check who is calling it, so do not enter a real password or put anything private in a ruleset.
+
+## Running it with the database
+
+1. In Atlas, create a database user and allow network access from `0.0.0.0/0` (Vercel has no fixed IP addresses).
+2. Create a `.env` file in the project folder (it is ignored by Git):
+   ```
+   MONGODB_URI=mongodb+srv://USER:PASSWORD@CLUSTER.mongodb.net/?retryWrites=true&w=majority
+   ```
+3. `npm install`, then `npm run seed` to load the official rules, conditions, terms, and the sample Emberfall campaign.
+4. `npm run dev` (runs `vercel dev`) and open http://localhost:3000. Live Server or opening the file directly cannot run the `/api` function.
+5. For the deployed site, add the same `MONGODB_URI` under Vercel → Project → Settings → Environment Variables, then redeploy.
 
 ## Suggested reading order
 
