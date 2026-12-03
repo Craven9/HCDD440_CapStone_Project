@@ -13,6 +13,7 @@ Rulebook is a browser-based demo for managing D&D 5e rulesets, house rules, camp
 | [`seed.js`](seed.js) | Loads `seed-data.json` into MongoDB. It requires `MONGODB_URI` in the environment. |
 | [`api/auth.js`](api/auth.js) | Vercel serverless function at `/api/auth`: sign up, log in, demo login, and log out. |
 | [`lib/auth.js`](lib/auth.js) | Password hashing (scrypt, from Node's built-in `crypto`) and login sessions. |
+| [`api/profile.js`](api/profile.js) | Vercel serverless function at `/api/profile`: each account's joined campaigns and dice presets. |
 | [`api/rulesets.js`](api/rulesets.js) | Vercel serverless function at `/api/rulesets`. Reads, saves, and deletes rulesets in MongoDB. |
 | [`lib/db.js`](lib/db.js) | Opens one shared MongoDB connection for the API, using `MONGODB_URI`. |
 | [`lib/rulesets.js`](lib/rulesets.js) | Converts rulesets between the shape `index.html` uses and the shape stored in MongoDB. |
@@ -64,7 +65,9 @@ Accounts are stored in the `users` collection as `{ email, name, passwordHash, c
 - **Sessions:** a successful sign-up or log-in returns a random token. The browser keeps it in `localStorage` (`rulebook-token`) and sends it with every save. The database keeps only a SHA-256 of the token in the `sessions` collection, which expires after 30 days. Logging out deletes it.
 - **Ruleset permissions:** saving or deleting a ruleset requires a valid login. The GM who created a ruleset (`ownerEmail`) can change anything in it; other users can only change its player list, which is how joining and leaving work. Rulesets with no `ownerEmail`, such as the seeded sample, can be edited by any logged-in user.
 
-Dice presets, joined campaigns, and display settings still live only in the browser's `localStorage`. If the API can't be reached, sign-in falls back to the old browser-only demo accounts.
+- **Joined campaigns and dice presets** are saved on the user's document (`joined` and `presets` fields) through `/api/profile`, so they follow the account to any device. They load after log-in and save with every `save()`.
+
+Display settings (theme, highlight toggle, last dice tray setup) still live only in the browser's `localStorage`. If the API can't be reached, sign-in falls back to the old browser-only demo accounts.
 
 ## Running it with the database
 
