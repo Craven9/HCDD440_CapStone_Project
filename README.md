@@ -82,7 +82,7 @@ Accounts are stored in the `users` collection as `{ email, name, passwordHash, c
 
 - **Joined campaigns and dice presets** are saved on the user's document (`joined` and `presets` fields) through `/api/profile`, so they follow the account to any device. They load after log-in and save with every `save()`.
 
-Display settings (theme, highlight toggle, last dice tray setup) still live only in the browser's `localStorage`. If the API can't be reached, sign-in falls back to the old browser-only demo accounts.
+Display settings (language, theme, highlight toggle, and last dice tray setup) still live only in the browser's `localStorage`. Choose English or Simplified Chinese from the language selector in the top bar. The interface labels are translated, while campaign names and user-authored rules stay in the language they were entered in. If the API can't be reached, sign-in falls back to the old browser-only demo accounts.
 
 ## Running it with the database
 

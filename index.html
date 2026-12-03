@@ -102,6 +102,7 @@ label.lb{font-size:14px;font-weight:500;color:var(--muted);margin-top:10px}
 .repo{position:relative;z-index:3;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;background:var(--surface);border-top:1px solid var(--line);font-size:15px}
 .repo input[type=range]{flex:1;min-width:140px;accent-color:var(--acc)}
 .cover.busy::before{content:"Preparing photo…";position:absolute;inset:0;z-index:4;display:grid;place-items:center;background:rgba(0,0,0,.45);color:#fff;font-weight:700}
+html[lang="zh-CN"] .cover.busy::before{content:"正在处理图片…"}
 .lic.thumb{overflow:hidden;padding:0}
 .lic.thumb img{width:100%;height:100%;object-fit:cover;display:block}
 
@@ -299,7 +300,10 @@ button.crumb:hover{background:var(--hover);color:var(--ink)}
 .theme-btn{display:inline-flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:7px;padding:4px 10px;font-size:14.5px;color:var(--ink)}
 .theme-btn:hover{background:var(--hover)}
 .theme-btn .i{color:var(--muted)}
+.language-select{height:32px;border:1px solid var(--line);border-radius:7px;background:var(--surface);padding:3px 8px;font-size:14px;color:var(--ink)}
+.language-select:hover{background:var(--hover)}
 .auth-theme{position:absolute;top:calc(16px + env(safe-area-inset-top,0px));right:16px;z-index:5}
+.auth-language{position:absolute;top:calc(16px + env(safe-area-inset-top,0px));right:112px;z-index:5}
 .auth{position:relative}
 html.theme-anim *,html.theme-anim *::before,html.theme-anim *::after{transition:background-color .2s,border-color .2s,color .2s,fill .2s!important}
 .tb-dice{display:inline-flex;align-items:center;gap:6px;background:none;border:1px solid var(--line);border-radius:7px;padding:4px 10px;font-size:14.5px;color:var(--ink)}
@@ -410,6 +414,7 @@ html.theme-anim *,html.theme-anim *::before,html.theme-anim *::after{transition:
   .tb-dice{display:none}
   .theme-btn .tl{display:none}
   .theme-btn{padding:8px}
+  .language-select{height:36px}
   .page{padding:0 16px calc(110px + env(safe-area-inset-bottom,0px))}
   .page h1{font-size:30px}
   .page>.tile{width:62px;height:62px;margin-top:-34px}
@@ -480,6 +485,7 @@ html.theme-anim *,html.theme-anim *::before,html.theme-anim *::after{transition:
   .orig{margin-top:3pt}
   .orig p{font-size:9.5pt;color:#444;border-left:1.5pt solid #999}
   .orig p::before{content:"Official rule: ";font-family:var(--sans);font-weight:700}
+  html[lang="zh-CN"] .orig p::before{content:"官方规则："}
   .cl{text-decoration:none;color:#000}
   .ruling,.cond{break-inside:avoid}
   .rul-inline{background:none;border-left:1.5pt solid #000}
@@ -739,7 +745,7 @@ function makeMatcher(q){
   const tests=words.map(w=>(SYN[w]||[w]).map(alt=>new RegExp(alt.split(/[^a-z0-9]+/).filter(Boolean).map(wordRe).join("\\W+"),"i")));
   return text=>tests.every(alts=>alts.some(re=>re.test(text)));
 }
-const fmtDate=iso=>{try{return new Date(iso+"T12:00:00").toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"});}catch(e){return iso;}};
+const fmtDate=iso=>{try{return new Date(iso+"T12:00:00").toLocaleDateString(LANGUAGE==="zh"?"zh-CN":undefined,{month:"short",day:"numeric",year:"numeric"});}catch(e){return iso;}};
 const X=(sz=20)=>ic("plus",sz).replace('<path','<path transform="rotate(45 12 12)"');
 const EMBER_RULINGS=[
  {id:"rl1",date:"2026-09-28",q:"Can you light fire oil with a torch you're already holding?",a:"Yes. If you're already holding a lit torch, throwing the oil and lighting it is a single action, same as the custom rule.",rule:"c1"},
@@ -778,7 +784,7 @@ let TOKEN=null;try{TOKEN=localStorage.getItem("rulebook-token");}catch(e){}
 function setToken(t){TOKEN=t||null;try{t?localStorage.setItem("rulebook-token",t):localStorage.removeItem("rulebook-token");}catch(e){}}
 const authHeader=()=>TOKEN?{Authorization:"Bearer "+TOKEN}:{};
 // The server no longer recognizes this login (expired or signed out elsewhere)
-function sessionEnded(){if(!S.user)return;setToken(null);S.user=null;if(cloud)S.joined=[];resetProfile();save();V.authMode="login";V.modal=null;render();const e=$("#aerr");if(e)e.textContent="Your session ended. Log in again to keep saving.";}
+function sessionEnded(){if(!S.user)return;setToken(null);S.user=null;if(cloud)S.joined=[];resetProfile();save();V.authMode="login";V.modal=null;render();const e=$("#aerr");if(e)e.textContent=translateText("Your session ended. Log in again to keep saving.");}
 function cloudFail(){if(!syncWarned){syncWarned=true;toast("Couldn't save to the database. Your changes are kept in this browser.");}}
 function syncRulesets(){
   if(!cloud||!TOKEN)return;
@@ -858,6 +864,128 @@ let V={openGroups:new Set(),pendingJoin:joinParam||null,joinRaw:"",view:"home",i
 
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const LANGUAGE_KEY="rulebook-language";
+let LANGUAGE="en";
+try{if(localStorage.getItem(LANGUAGE_KEY)==="zh")LANGUAGE="zh";}catch(e){}
+document.documentElement.lang=LANGUAGE==="zh"?"zh-CN":"en";
+const ZH_TEXT={
+  "Language":"语言","Home":"首页","Game master":"地下城主","GM dashboard":"主持人面板","Player":"玩家","Player dashboard":"玩家面板","Tools":"工具","Dice roller":"掷骰器","Conditions & terms":"状态与术语",
+  "Roll dice":"掷骰","Roll":"掷骰","GM":"主持人","Dice":"骰子","Reference":"参考资料","Main":"主导航","Quick navigation":"快捷导航","Open menu":"打开菜单","Log out":"退出登录",
+  "Light mode":"浅色模式","Dark mode":"深色模式","Switch to light mode":"切换到浅色模式","Switch to dark mode":"切换到深色模式","Light mode on":"已切换到浅色模式","Dark mode on":"已切换到深色模式",
+  "Welcome back to the table":"欢迎回到冒险桌","Create your account":"创建账户","Keep your group's D&D rules, house rules and all, in one shared place.":"将小组的 D&D 规则和自定义规则集中管理。",
+  "You've been invited to a campaign. Log in or try the demo, and we'll take you straight to it.":"你收到了一份战役邀请。登录或体验演示，即可直接加入战役。",
+  "This is a class demo.":"这是课程演示项目。","Passwords are stored securely, but please use one you don't use anywhere else.":"密码会经过安全处理，但请勿使用你在其他地方使用的密码。",
+  "Email":"电子邮箱","Password":"密码","Your password":"你的密码","At least 6 characters":"至少 6 个字符","Log in":"登录","Sign up":"注册","or":"或","Try the demo without an account":"无需账户，体验演示","New here?":"初次使用？","Already have an account?":"已有账户？","Create an account":"创建账户",
+  "Step 2 of 2":"第 2 步，共 2 步","Set up your account":"设置账户","This is the name your players and GMs will see.":"这是其他玩家和主持人看到的名称。","Display name":"显示名称","Continue to dashboard":"进入主面板","Please wait…":"请稍候…",
+  "Pick how you're using Rulebook today. You can switch any time from the sidebar.":"选择你今天使用 Rulebook 的方式。之后可以随时从侧边栏切换。",
+  "I'm running a game":"我正在主持游戏","Build rulesets on top of D&D 5e, add house rules, and share them with your players.":"基于 D&D 5e 创建规则集、添加自定义规则，并与玩家分享。",
+  "I'm playing":"我正在玩游戏","Join your GM's campaign with an invite link and look up the rules at the table.":"通过邀请链接加入主持人的战役，并在游戏中查阅规则。",
+  "Want to try the player side? Join with the invite code":"想试试玩家视角？使用此邀请码加入：","Your rulesets start from the official D&D 5e rules. Change what you like and share the result with your table.":"规则集以 D&D 5e 官方规则为基础。按需修改并分享给你的团体。",
+  "Start from the official rules. Change what your table plays differently.":"以官方规则为基础，按需调整你们的游戏方式。",
+  "My rulesets":"我的规则集","New ruleset":"新建规则集","View rules":"查看规则","Edit":"编辑","Share":"分享","Delete":"删除","My campaigns":"我的战役","No players yet":"还没有玩家",
+  "No rulesets yet":"还没有规则集","Create one to start writing house rules on top of D&D 5e.":"创建规则集，开始为 D&D 5e 添加自定义规则。","Create your first ruleset":"创建第一个规则集",
+  "No shared campaigns yet":"还没有已分享的战役","A campaign appears here once you share a ruleset with your players.":"与玩家分享规则集后，战役会显示在这里。",
+  "Every ruleset copies a base system. You can change its rules and add your own afterwards.":"每个规则集都基于一个规则系统创建。之后可以修改规则或添加自定义规则。",
+  "Base system":"基础规则系统","Ruleset name":"规则集名称","Campaign name":"战役名称","Description":"描述","Create ruleset":"创建规则集","Cancel":"取消","Save changes":"保存更改","Save change":"保存修改","Change saved":"修改已保存",
+  "What's different about how your table plays?":"你们的游戏方式有哪些不同？","e.g. Gritty realism rules":"例如：写实风格规则","e.g. Tomb of the Salt King":"例如：盐王之墓",
+  "Official:":"官方规则：","Official 5e":"D&D 5e 官方规则","Your table":"你们的规则","Restore official":"恢复官方规则","Restore official rule":"恢复官方规则","Official rule restored":"已恢复官方规则",
+  "View complete rules":"查看完整规则","Add a custom rule":"添加自定义规则","Rule name":"规则名称","Category":"类别","How it works":"规则说明","Describe the rule the way you'd explain it at the table.":"请像在游戏桌旁解释一样描述这条规则。","Add custom rule":"添加自定义规则","Your custom rules":"你的自定义规则","Official rules":"官方规则",
+  "Modify any official rule for this ruleset. The original stays here if you want to restore it.":"你可以修改此规则集中的任意官方规则；原文会保留，方便之后恢复。",
+  "Highlight changes":"突出显示改动","Highlighted":"已突出显示","text is what":"所示部分是","changed or added.":"所修改或添加的内容。","you":"你","the GM":"主持人",
+  "All":"全部","Changed by GM":"主持人已修改","Search rules":"搜索规则","Show":"显示","Collapse all":"全部收起","Expand all":"全部展开","No rules match":"没有匹配的规则","Clear the search or pick another filter.":"请清除搜索内容或选择其他筛选条件。","Clear search and filters":"清除搜索和筛选",
+  "See the official rule":"查看官方规则","Also matches":"另有匹配项","Matching conditions and terms":"匹配的状态与术语","Condition":"状态","Term":"术语","Rules":"规则","See all terms":"查看所有术语","See all conditions & terms":"查看所有状态与术语",
+  "Every campaign you've joined, with your GM's rules ready to look up.":"查看已加入的战役，并随时查阅主持人制定的规则。","Join a campaign":"加入战役","Join with an invite link":"使用邀请链接加入","You haven't joined a campaign yet":"你还没有加入任何战役","Ask your GM for an invite link, or try the sample code EMBER1.":"向主持人索取邀请链接，或试试示例代码 EMBER1。",
+  "Paste the invite link or code your GM sent you.":"粘贴主持人发给你的邀请链接或代码。","Invite link or code":"邀请链接或代码","Invite link or code, like EMBER1":"邀请链接或代码，例如 EMBER1","Find campaign":"查找战役","You're already in this campaign.":"你已经加入了这个战役。","Open campaign":"打开战役","Add to my campaigns":"加入我的战役","Not this one":"不是这个战役",
+  "Ruleset":"规则集","Conditions":"状态","Print rules":"打印规则","Leave campaign":"退出战役","GM rulings":"主持人裁定","Rulings":"裁定","Run by":"主持人：",
+  "Calls your GM has made during play. They'll apply the same way next time.":"主持人在游戏中的裁定。下次遇到相同情况时也会按此处理。","Calls you've made during play. Logging them keeps future calls consistent, and your players can see them.":"记录你在游戏中的裁定，帮助之后保持一致，玩家也可以查看。",
+  "Log a ruling":"记录裁定","No rulings yet":"还没有裁定","When you make a call mid-session, log it here so it plays the same way next time.":"游戏中做出裁定后，可以记录在这里，确保下次处理一致。","Your GM hasn't logged any rulings for this campaign yet.":"主持人还没有记录此战役的裁定。",
+  "What came up at the table?":"游戏中遇到了什么情况？","Your ruling":"你的裁定","Related rule (optional)":"相关规则（可选）","Save ruling":"保存裁定","Ruling logged":"裁定已记录","Ruling updated":"裁定已更新","Remove this ruling?":"删除这条裁定？","Remove ruling":"删除裁定","Ruling removed":"裁定已删除",
+  "Every roll is completely random, generated by your device's secure random number generator.":"每次掷骰都由设备的安全随机数生成器随机生成。",
+  "Mode for d20 rolls":"d20 掷骰模式","d20 rolls:":"d20 掷骰：","Normal":"普通","Advantage":"优势","Disadvantage":"劣势","Advantage: roll two d20s and keep the higher. Disadvantage: keep the lower.":"优势：掷两个 d20 并取较高值。劣势：取较低值。",
+  "Pick your dice and press Roll, or tap one of your saved rolls.":"选择骰子并点击“掷骰”，或使用已保存的骰组。","Attack or check":"攻击或检定","Damage":"伤害","Damage or effect":"伤害或效果","Modifier":"调整值","Number of dice":"骰子数量","Fewer dice":"减少骰子","More dice":"增加骰子","Lower modifier":"降低调整值","Raise modifier":"提高调整值","Die type":"骰子类型",
+  "Roll critical damage (dice doubled)":"掷暴击伤害（骰子数量翻倍）","Natural 20!":"自然 20！","Natural 1":"自然 1","Earlier rolls":"之前的结果","Clear history":"清除记录","Saved rolls":"已保存的骰组","New saved roll":"新建骰组","Save roll":"保存骰组","Roll saved":"骰组已保存",
+  "Save rolls you make often, like an attack and its damage, and roll them with one tap.":"保存常用骰组（例如攻击与伤害），之后即可一键掷骰。","Use dice notation like 1d20+5 or 2d6+1d8+3. Fill in one or both.":"使用 1d20+5 或 2d6+1d8+3 这样的骰子表达式。攻击和伤害至少填写一项。",
+  "Add an attack or check roll, a damage roll, or both.":"请填写攻击/检定骰、伤害骰，或两者都填写。","isn't dice notation the roller understands. Try something like ":"不是掷骰器支持的骰子表达式。请尝试以下格式：","using d4, d6, d8, d10, d12, d20 or d100.":"可使用 d4、d6、d8、d10、d12、d20 或 d100。",
+  "Close":"关闭","Adjust cover photo position":"调整封面图片位置","Move photo up or down":"上下移动图片","Done":"完成","Change cover":"更换封面","Change cover photo":"更换封面图片","Add cover photo":"添加封面图片","Upload a cover photo":"上传封面图片","Reposition cover photo":"重新定位封面图片","Reposition":"重新定位","Remove cover photo":"移除封面图片","Remove":"移除","Preparing photo…":"正在处理图片…",
+  "Cover photo added. Drag the slider to frame it.":"封面图片已添加。拖动滑块调整位置。","Cover saved":"封面已保存","Cover photo removed":"封面图片已移除","That photo is too big to save in this demo. Try a smaller photo.":"图片太大，无法在此演示中保存。请尝试较小的图片。","Choose a JPG or PNG photo.":"请选择 JPG 或 PNG 图片。","That file is over 25 MB. Choose a smaller photo.":"文件超过 25 MB，请选择较小的文件。","Couldn't read that photo. Try saving it as a JPG first.":"无法读取该图片。请尝试先将其另存为 JPG 格式。",
+  "Share link":"分享链接","Copy link":"复制链接","Players with access":"有权访问的玩家","Nobody has joined yet.":"还没有玩家加入。","Generate new link":"生成新链接","Generate link":"生成链接","Link generated":"链接已生成","Link copied":"链接已复制","Press Ctrl+C to copy":"按 Ctrl+C 复制",
+  "Anyone with this link can join as a player and read the ruleset. They can't edit it. While Rulebook is a demo, invites only work in this browser.":"任何获得此链接的人都可以作为玩家加入并查看规则集，但不能编辑。Rulebook 目前是演示版本，邀请链接仅在当前浏览器中有效。",
+  "Leave campaign?":"退出战役？","It will be removed from your list. You'll need a new invite link to rejoin.":"此战役会从你的列表中移除。若要重新加入，需要新的邀请链接。","Players in this campaign will lose access to its rules.":"此战役的玩家将无法再查看相关规则。",
+  "This custom rule will be removed from the ruleset for you and your players.":"此自定义规则将从你和玩家的规则集中移除。","Remove rule":"删除规则","Custom rule added":"自定义规则已添加","Custom rule removed":"自定义规则已移除","Ruleset created":"规则集已创建","Ruleset deleted":"规则集已删除","Left campaign":"已退出战役","Added to your campaigns":"已加入你的战役列表","Saved roll deleted":"已删除已保存的骰组","Rule updated":"规则已更新","Restored":"已恢复","Undo":"撤销",
+  "Your session ended. Log in again to keep saving.":"登录状态已失效。请重新登录以继续保存。","Couldn't save to the database. Your changes are kept in this browser.":"无法保存到数据库。你的更改已保留在此浏览器中。",
+  "That email and password don't match an account.":"邮箱或密码不正确。","An account already uses that email. Log in instead.":"此邮箱已注册，请直接登录。","Something went wrong on the server. Try again.":"服务器发生错误，请重试。",
+  "Enter a valid email address.":"请输入有效的电子邮箱地址。","Use a password of at least 6 characters.":"密码至少需要 6 个字符。","That password is too long.":"密码过长。","Enter a display name.":"请输入显示名称。","Log in first":"请先登录。","Send joined and presets as lists":"请以列表形式提交已加入战役和骰组预设。","Database error":"数据库错误。",
+  "Page not found":"找不到页面","This ruleset was removed. Go back to your dashboard.":"此规则集已被移除。请返回主面板。",
+  "What each condition does, and what common D&D words mean. Tap an underlined word anywhere in your rules to see it.":"查看各种状态的效果和常见 D&D 术语。点击规则中带下划线的词语即可查看释义。",
+  "Search conditions and terms":"搜索状态与术语","Common terms":"常见术语","Nothing matches":"没有匹配项","Try a different word.":"请尝试其他关键词。",
+  "Official rules are summarized from the D&D 5e System Reference Document 5.1 by Wizards of the Coast (CC BY 4.0). Flanking is an optional rule from the Dungeon Master's Guide.":"官方规则摘要来自 Wizards of the Coast 的《D&D 5e 系统参考文档 5.1》（CC BY 4.0）。夹击是《地下城主指南》中的可选规则。",
+  "Summarized from the D&D 5e System Reference Document 5.1 by Wizards of the Coast, available under CC BY 4.0.":"摘要来自 Wizards of the Coast 发布、采用 CC BY 4.0 许可的《D&D 5e 系统参考文档 5.1》。",
+  "Based on":"基于","Printed from Rulebook,":"由 Rulebook 打印，","edited":"已编辑","None":"无","None yet":"暂无","Edit ruling":"编辑裁定","Your table's version":"你们的规则版本",
+  "e.g. Cole":"例如：小明","you@example.com":"you@example.com","e.g. Potions as a bonus action":"例如：以附赠动作饮用药水",
+  "e.g. Can you jump off a balcony and attack in the same turn?":"例如：能否在同一回合跳下阳台并发动攻击？",
+  "How you decided it, so it plays the same way next time.":"记录你的判断依据，确保下次遇到时处理一致。",
+  "Your ruleset was removed. Go back to your dashboard.":"此规则集已被移除。请返回主面板。",
+  "No campaign uses that invite link. Check the link with your GM.":"没有找到此邀请链接对应的战役。请与主持人确认链接。",
+  "No campaign uses that invite link. Invites only work in the browser they were made in while Rulebook is offline.":"没有找到此邀请链接对应的战役。Rulebook 离线时，邀请仅在创建链接的浏览器中有效。",
+  "Official rule:":"官方规则：","Your version":"你的版本","More actions":"更多操作","Delete rule":"删除规则",
+  "General":"通用","Combat":"战斗","Exploration":"探索","Resting":"休息","Equipment":"装备","Social":"社交","Homebrew":"自定义规则",
+  "Official":"官方","Modified":"已修改","Custom":"自定义"
+};
+function translateText(value){
+  if(LANGUAGE!=="zh")return value;
+  const text=String(value),trimmed=text.trim();
+  let translated=ZH_TEXT[trimmed],m;
+  if(!translated&&(m=trimmed.match(/^Welcome, (.+)$/)))translated=`欢迎，${m[1]}`;
+  if(!translated&&(m=trimmed.match(/^(\d+) (changes?|players?|house rules?|rulings?|official rules?)$/))){
+    const units={"change":"项更改","player":"名玩家","house rule":"条自定义规则","ruling":"条裁定","official rule":"条官方规则"};
+    translated=`${m[1]}${units[m[2].replace(/s$/,"")]||m[2]}`;
+  }
+  if(!translated&&(m=trimmed.match(/^(\d+) official rules? unchanged, (\d+) modified, and (\d+) custom rules?\.?$/)))translated=`${m[1]} 条官方规则未修改，${m[2]} 条已修改，另有 ${m[3]} 条自定义规则。`;
+  if(!translated&&(m=trimmed.match(/^(\d+) changed$/)))translated=`${m[1]} 处已更改`;
+  if(!translated&&(m=trimmed.match(/^Roll (.+)$/)))translated=`掷 ${m[1]}`;
+  if(!translated&&(m=trimmed.match(/^GM ruling · (.+)$/)))translated=`主持人裁定 · ${m[1]}`;
+  if(!translated&&(m=trimmed.match(/^Run by (.+)$/)))translated=`主持人：${m[1]}`;
+  if(!translated&&(m=trimmed.match(/^Edit (.+)$/)))translated=`编辑 ${m[1]}`;
+  if(!translated&&(m=trimmed.match(/^Your version of (.+)$/)))translated=`你的版本：${m[1]}`;
+  if(!translated&&(m=trimmed.match(/^Delete (.+)$/)))translated=`删除 ${m[1]}`;
+  if(!translated&&(m=trimmed.match(/^Delete (.+)\?$/)))translated=`删除“${m[1]}”？`;
+  if(!translated&&(m=trimmed.match(/^Share (.+)$/)))translated=`分享 ${m[1]}`;
+  if(!translated&&(m=trimmed.match(/^Leave (.+)\?$/)))translated=`退出“${m[1]}”？`;
+  if(!translated&&(m=trimmed.match(/^More actions for (.+)$/)))translated=`${m[1]} 的更多操作`;
+  if(!translated&&(m=trimmed.match(/^Cover photo for (.+)$/)))translated=`${m[1]}的封面图片`;
+  if(!translated&&(m=trimmed.match(/^About: (.+)$/)))translated=`相关规则：${m[1]}`;
+  if(!translated&&(m=trimmed.match(/^· edited (.+)$/)))translated=`· 已编辑 ${m[1]}`;
+  if(!translated&&(m=trimmed.match(/^Remove “(.+)”\?$/)))translated=`删除“${m[1]}”？`;
+  if(!translated&&(m=trimmed.match(/^“(.+)” will be removed for you and your players\.$/)))translated=`“${m[1]}”将从你和玩家的列表中移除。`;
+  if(!translated&&(m=trimmed.match(/^“(.+)” isn't dice notation the roller understands\. Try something like (.+), using d4, d6, d8, d10, d12, d20 or d100\.$/)))translated=`“${m[1]}”不是掷骰器支持的骰子表达式。请尝试 ${m[2]}，可使用 d4、d6、d8、d10、d12、d20 或 d100。`;
+  if(!translated&&(m=trimmed.match(/^No campaign uses that code\..*$/)))translated=trimmed.includes("same browser")?"没有找到使用此代码的战役。当前是演示版本，邀请链接仅在创建它的浏览器中有效。可以试试 EMBER1。":"没有找到使用此代码的战役。请向主持人确认邀请链接。";
+  if(!translated&&(m=trimmed.match(/^No campaign uses that invite link\..*$/)))translated=trimmed.includes("offline")?"没有找到此邀请链接对应的战役。Rulebook 离线时，邀请仅在创建链接的浏览器中有效。":"没有找到此邀请链接对应的战役。请与主持人确认链接。";
+  if(!translated)return value;
+  const start=value.indexOf(trimmed);
+  return value.slice(0,start)+translated+value.slice(start+trimmed.length);
+}
+function translateRendered(root){
+  if(LANGUAGE!=="zh")return;
+  const protectedText=".rtext,.q,.a,.csum,.tdef,.rc-body>b,.lmain>b,.nav.sub .nm,.pr-go,.person,.who>div,.cond h3,.cond li,.orig-ref,.orig p,.cmp p,textarea,.rule h4,[data-user-content]";
+  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+  let node;
+  while((node=walker.nextNode()))if(!node.parentElement.closest(protectedText))node.nodeValue=translateText(node.nodeValue);
+  root.querySelectorAll("*").forEach(el=>{
+    ["aria-label","title","placeholder","alt"].forEach(name=>{if(el.hasAttribute(name))el.setAttribute(name,translateText(el.getAttribute(name)));});
+  });
+}
+function languageControl(cls=""){
+  return `<select class="language-select ${cls}" id="languageSelect" aria-label="Language"><option value="en" ${LANGUAGE==="en"?"selected":""}>English</option><option value="zh" ${LANGUAGE==="zh"?"selected":""}>简体中文</option></select>`;
+}
+function bindLanguage(){
+  $("#languageSelect")?.addEventListener("change",e=>{
+    LANGUAGE=e.currentTarget.value==="zh"?"zh":"en";
+    document.documentElement.lang=LANGUAGE==="zh"?"zh-CN":"en";
+    try{localStorage.setItem(LANGUAGE_KEY,LANGUAGE);}catch(e){}
+    render();
+    $("#languageSelect")?.focus({preventScroll:true});
+  });
+}
 const me=()=>S.user?.name||"You";
 const mine=()=>S.rulesets.filter(r=>r.owner===me());
 const byId=id=>S.rulesets.find(r=>r.id===id);
@@ -867,13 +995,13 @@ const changes=r=>Object.keys(r.overrides).length+r.custom.length;
 const plural=(n,w)=>`${n} ${w}${n===1?"":"s"}`;
 const roleOf=v=>["gm","newRuleset","edit","view"].includes(v)?"gm":["player","join","pview"].includes(v)?"pl":"";
 
-function toast(msg){document.querySelectorAll(".toast").forEach(x=>x.remove());const t=document.createElement("div");t.className="toast";t.setAttribute("role","status");t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),1900);}
+function toast(msg){document.querySelectorAll(".toast").forEach(x=>x.remove());const t=document.createElement("div");t.className="toast";t.setAttribute("role","status");t.textContent=translateText(msg);document.body.appendChild(t);setTimeout(()=>t.remove(),1900);}
 let undoTimer=null;
 // Shows a notice with an Undo button for 7 seconds. "snap" is a copy of all data from just before the change.
 function toastUndo(msg,snap){
   document.querySelectorAll(".toast").forEach(x=>x.remove());clearTimeout(undoTimer);
   const t=document.createElement("div");t.className="toast undo";t.setAttribute("role","status");
-  t.innerHTML=`<span>${esc(msg)}</span><button type="button">Undo</button>`;document.body.appendChild(t);
+  t.innerHTML=`<span>${esc(translateText(msg))}</span><button type="button">${translateText("Undo")}</button>`;document.body.appendChild(t);
   t.querySelector("button").addEventListener("click",()=>{
     S=JSON.parse(snap);save();t.remove();clearTimeout(undoTimer);
     if(V.modal&&V.modal.type!=="dice")V.modal=null;V.edit=null;render();toast("Restored");});
@@ -1026,7 +1154,7 @@ function authArt(){
   </div>`;
 }
 function authView(){
-  if(V.authStep===2) return `<div class="auth" data-role="gm">${themeBtn("auth-theme")}<div class="auth-form">${brand}
+  if(V.authStep===2) return `<div class="auth" data-role="gm">${themeBtn("auth-theme")}${languageControl("auth-language")}<div class="auth-form">${brand}
     <p class="muted" style="margin:0 0 6px;font-weight:500">Step 2 of 2</p>
     <h1>Set up your account</h1><p class="sub">This is the name your players and GMs will see.</p>
     <form id="setupForm"><label class="lb" for="dn">Display name</label>
@@ -1034,7 +1162,7 @@ function authView(){
       <div class="err" id="aerr"></div><button class="btn">Continue to dashboard</button></form>
     <div style="margin-bottom:auto"></div></div>${authArt()}</div>`;
   const login=V.authMode==="login";
-  return `<div class="auth" data-role="gm">${themeBtn("auth-theme")}<div class="auth-form">${brand}
+  return `<div class="auth" data-role="gm">${themeBtn("auth-theme")}${languageControl("auth-language")}<div class="auth-form">${brand}
     <h1>${login?"Welcome back to the table":"Create your account"}</h1>
     <p class="sub">Keep your group's D&D rules, house rules and all, in one shared place.</p>
     ${V.pendingJoin?`<div class="demo-note" style="background:var(--gm-soft)">${ic("link",18)}<div>You've been invited to a campaign. Log in or try the demo, and we'll take you straight to it.</div></div>`:""}
@@ -1069,7 +1197,7 @@ function demoPresets(){if(!S.presets["demo@rulebook.app"]) S.presets["demo@ruleb
 let authBusy=false;
 async function busyAuth(btn,fn){
   if(authBusy)return;authBusy=true;const err=$("#aerr");if(err)err.textContent="";
-  const label=btn?btn.textContent:"";if(btn){btn.disabled=true;btn.textContent="Please wait…";}
+  const label=btn?btn.textContent:"";if(btn){btn.disabled=true;btn.textContent=translateText("Please wait…");}
   try{await fn();}finally{authBusy=false;if(btn&&btn.isConnected){btn.disabled=false;btn.textContent=label;}}
 }
 function bindAuth(){
@@ -1080,7 +1208,7 @@ function bindAuth(){
     if(r&&r.ok){
       if(!S.rulesets.some(x=>x.owner==="Demo GM")) S.rulesets.push(demoRuleset("Demo GM"));
       return signedIn(r);}
-    if(r){$("#aerr").textContent=r.error;return;}
+    if(r){$("#aerr").textContent=translateText(r.error);return;}
     // Offline fallback
     S.user={email:"demo@rulebook.app",name:"Demo GM"};
     if(!S.rulesets.some(x=>x.owner==="Demo GM")) S.rulesets.push(demoRuleset("Demo GM"));
@@ -1090,13 +1218,13 @@ function bindAuth(){
     if(V.authMode==="login"){
       const r=await authApi("login",{email:em,password:pw});
       if(r&&r.ok)return signedIn(r);
-      if(r){$("#aerr").textContent=r.error;return;}
+      if(r){$("#aerr").textContent=translateText(r.error);return;}
       // Offline fallback: browser-only accounts
       const u=S.users[em];
-      if(!u||u.pw!==pw){$("#aerr").textContent="That email and password don't match an account.";return;}
+      if(!u||u.pw!==pw){$("#aerr").textContent=translateText("That email and password don't match an account.");return;}
       S.user={email:em,name:u.name};save();go("home");
     }else{
-      if(!cloud&&S.users[em]){$("#aerr").textContent="An account already uses that email. Log in instead.";return;}
+      if(!cloud&&S.users[em]){$("#aerr").textContent=translateText("An account already uses that email. Log in instead.");return;}
       V.pending={em,pw};V.authStep=2;render();$("#dn")?.focus();
     }}));
   onSubmit("#setupForm",()=>busyAuth($("#setupForm .btn"),async()=>{
@@ -1105,8 +1233,8 @@ function bindAuth(){
     const r=await authApi("signup",{email:em,password:pw,name});
     if(r&&r.ok)return signedIn(r);
     if(r){
-      if(/email/i.test(r.error||"")){V.authStep=1;V.pending=null;render();$("#em").value=em;$("#aerr").textContent=r.error;}
-      else $("#aerr").textContent=r.error;
+      if(/email/i.test(r.error||"")){V.authStep=1;V.pending=null;render();$("#em").value=em;$("#aerr").textContent=translateText(r.error);}
+      else $("#aerr").textContent=translateText(r.error);
       return;}
     // Offline fallback
     S.users[em]={pw,name};S.user={email:em,name};
@@ -1119,12 +1247,15 @@ function crumbs(){
   if(role==="gm")c.push(["gm","GM dashboard"]);
   if(role==="pl")c.push(["player","Player dashboard"]);
   if(V.view==="newRuleset")c.push([null,"New ruleset"]);
-  if(V.view==="edit"&&r)c.push([null,"Edit "+r.name]);
-  if(V.view==="view"&&r)c.push([null,r.name]);
+  if(V.view==="edit"&&r)c.push([null,"Edit",r.name]);
+  if(V.view==="view"&&r)c.push([null,null,r.name]);
   if(V.view==="join")c.push([null,"Join a campaign"]);
   if(V.view==="conds")c.push([null,"Conditions & terms"]);
-  if(V.view==="pview"&&r)c.push([null,r.campaign]);
-  return c.map(([v,l],i)=>(i?'<span class="crumb-sep">/</span>':"")+(v&&i<c.length-1?`<button class="crumb" data-go="${v}">${esc(l)}</button>`:`<span class="crumb here">${esc(l)}</span>`)).join("");
+  if(V.view==="pview"&&r)c.push([null,null,r.campaign]);
+  return c.map(([v,l,dynamic],i)=>{
+    const text=dynamic?`${l?`<span>${esc(l)} </span>`:""}<span data-user-content>${esc(dynamic)}</span>`:esc(l||"");
+    return (i?'<span class="crumb-sep">/</span>':"")+(v&&i<c.length-1?`<button class="crumb" data-go="${v}">${text}</button>`:`<span class="crumb here">${text}</span>`);
+  }).join("");
 }
 function sidebar(){
   const role=roleOf(V.view);
@@ -1148,7 +1279,7 @@ function sidebar(){
       <button class="iconbtn" id="logout" aria-label="Log out" title="Log out">${ic("out")}</button></div>
   </nav>`;
 }
-const head=(icon,title,lede)=>`<div class="tile">${ic(icon,34,1.6)}</div><h1>${esc(title)}</h1>${lede?`<p class="lede">${lede}</p>`:""}`;
+const head=(icon,title,lede,userLede=false,userTitle=false)=>`<div class="tile">${ic(icon,34,1.6)}</div><h1>${userTitle?`<span data-user-content>${esc(title)}</span>`:esc(title)}</h1>${lede?`<p class="lede" ${userLede?"data-user-content":""}>${lede}</p>`:""}`;
 const empty=(icon,title,text,btn)=>`<div class="empty"><div class="art">${ic(icon,32,1.5)}</div><b>${title}</b><p>${text}</p>${btn||""}</div>`;
 function rowMenu(id,items){
   if(V.menu!==id)return"";
@@ -1171,12 +1302,12 @@ function gmPage(){
   const rs=mine(),camp=rs.filter(r=>r.shareCode);
   const rows=rs.map(r=>`<div class="rcard"><button class="rc-open" data-go="view" data-id="${r.id}">
       <span class="rc-cover">${r.cover&&r.cover.src?`<img src="${r.cover.src}" alt="" style="object-position:50% ${r.cover.y??50}%">`:hex(seededCells(r.id,1,2))}</span>
-      <span class="rc-body"><b>${esc(r.name)}</b><span>${esc(r.campaign)}</span>
+      <span class="rc-body"><b>${esc(r.name)}</b><span data-user-content>${esc(r.campaign)}</span>
       <span class="rc-tags"><span class="tag">${plural(changes(r),"change")}</span>${r.shareCode?'<span class="tag off">Shared</span>':""}</span></span></button>
     <button class="cbtn" data-menu="${r.id}" aria-label="More actions for ${esc(r.name)}" aria-expanded="${V.menu===r.id}">${ic("dots",18)}</button>
     ${rowMenu(r.id,[["View rules","eye",`data-go="view" data-id="${r.id}"`],["Edit","pen",`data-go="edit" data-id="${r.id}"`],["Share","link",`data-share="${r.id}"`],["Delete","trash",`data-del="${r.id}"`,1]])}</div>`).join("");
   const crow=camp.map(r=>`<div class="lrow"><button class="lopen" data-share="${r.id}">
-      ${thumb(r,"map")}<span class="lmain"><b>${esc(r.campaign)}</b><span>${r.access.length?esc(r.access.join(", ")):"No players yet"}</span></span>
+      ${thumb(r,"map")}<span class="lmain"><b>${esc(r.campaign)}</b><span ${r.access.length?"data-user-content":""}>${r.access.length?esc(r.access.join(", ")):"No players yet"}</span></span>
       <span class="lmeta"><span class="tag">${plural(r.access.length,"player")}</span></span></button></div>`).join("");
   return `${head("book","GM dashboard","Your rulesets start from the official D&D 5e rules. Change what you like and share the result with your table.")}
   <h2>My rulesets<span class="grow"></span><button class="btn" data-go="newRuleset">${ic("plus",16,2.2)}New ruleset</button></h2>
@@ -1213,13 +1344,13 @@ function editPage(){
   }).join("");
   const cus=r.custom.map(c=>isEditing("rule",c.id)?ruleEditor(r,{...c,src:"Custom"}):`<div class="rule"><header><h4>${esc(c.title)}</h4><span class="tag">${esc(c.cat)}</span>${srcTag("Custom")}<span class="grow"></span>
     ${editBtn(`data-editrule="${c.id}"`,c.title)}<button class="act bad" data-delc="${c.id}">${ic("trash",15)}Remove</button></header><p class="rtext">${esc(c.text)}</p></div>`).join("");
-  return `${head("pen",r.name)}
-  <dl class="props"><dt>Base system</dt><dd><span class="tag">${esc(r.base)}</span></dd><dt>Campaign</dt><dd>${esc(r.campaign)}</dd><dt>Description</dt><dd>${esc(r.desc)||'<span class="muted">None yet</span>'}</dd></dl>
+  return `${head("pen",r.name,null,false,true)}
+  <dl class="props"><dt>Base system</dt><dd><span data-user-content class="tag">${esc(r.base)}</span></dd><dt>Campaign</dt><dd><span data-user-content>${esc(r.campaign)}</span></dd><dt>Description</dt><dd>${r.desc?`<span data-user-content>${esc(r.desc)}</span>`:'<span class="muted">None yet</span>'}</dd></dl>
   <div class="actions"><button class="btn ghost" data-go="view" data-id="${r.id}">${ic("eye",16)}View complete rules</button><button class="btn ghost" data-share="${r.id}">${ic("link",16)}Share</button></div>
   <h2>Add a custom rule</h2>
   <form class="panel" id="customForm">
     <div class="two"><div><label class="lb" for="ct" style="margin-top:0">Rule name</label><input class="field" id="ct" required placeholder="e.g. Potions as a bonus action"></div>
-    <div><label class="lb" for="cc" style="margin-top:0">Category</label><select class="field" id="cc">${CATS.map(c=>`<option ${c==="Homebrew"?"selected":""}>${esc(c)}</option>`).join("")}</select></div></div>
+    <div><label class="lb" for="cc" style="margin-top:0">Category</label><select class="field" id="cc">${CATS.map(c=>`<option value="${esc(c)}" ${c==="Homebrew"?"selected":""}>${esc(c)}</option>`).join("")}</select></div></div>
     <label class="lb" for="cx">How it works</label><textarea class="field" id="cx" required placeholder="Describe the rule the way you'd explain it at the table."></textarea>
     <div class="row"><button class="btn">Add custom rule</button></div>
   </form>
@@ -1265,7 +1396,7 @@ function rulesList(r,gm=false){
 function viewPage(){
   const r=byId(V.id);if(!r)return notFound();
   const off=OFFICIAL.length-Object.keys(r.overrides).length;
-  return `${head("scroll",r.name,esc(r.desc))}
+  return `${head("scroll",r.name,esc(r.desc),true,true)}
   <div class="note">${ic("book",20)}<div>${plural(off,"official rule")} unchanged, ${Object.keys(r.overrides).length} modified, and ${plural(r.custom.length,"custom rule")}.</div></div>
   <div class="actions"><button class="btn" data-go="edit" data-id="${r.id}">${ic("pen",16)}Edit ruleset</button><button class="btn ghost" data-share="${r.id}">${ic("link",16)}Share</button><button class="btn ghost" data-print>${ic("print",16)}Print rules</button></div>
   ${printHead(r)}<h2>Rules</h2>${rulesList(r,true)}${rulingsSection(r,true)}`;
@@ -1275,7 +1406,7 @@ function playerPage(){
   const js=S.joined.map(byId).filter(Boolean);
   const rows=js.map(r=>`<div class="rcard"><button class="rc-open" data-go="pview" data-id="${r.id}">
       <span class="rc-cover">${r.cover&&r.cover.src?`<img src="${r.cover.src}" alt="" style="object-position:50% ${r.cover.y??50}%">`:hex(seededCells(r.id,1,2))}</span>
-      <span class="rc-body"><b>${esc(r.campaign)}</b><span>Run by ${esc(r.owner)}</span>
+      <span class="rc-body"><b>${esc(r.campaign)}</b><span>Run by <span data-user-content>${esc(r.owner)}</span></span>
       <span class="rc-tags"><span class="tag">${plural(changes(r),"house rule")}</span>${(r.rulings||[]).length?`<span class="tag">${plural(r.rulings.length,"ruling")}</span>`:""}</span></span></button>
     <button class="cbtn" data-menu="${r.id}" aria-label="More actions for ${esc(r.campaign)}" aria-expanded="${V.menu===r.id}">${ic("dots",18)}</button>
     ${rowMenu(r.id,[["View rules","eye",`data-go="pview" data-id="${r.id}"`],["Leave campaign","door",`data-leave="${r.id}"`,1]])}</div>`).join("");
@@ -1296,16 +1427,16 @@ function joinPage(){
   </form>
   ${r?`<div class="panel" style="flex-direction:row;gap:16px;align-items:flex-start;border-color:var(--acc)"><span class="lic" style="width:48px;height:48px">${ic("map",24)}</span>
     <div style="flex:1"><b style="font-size:20px">${esc(r.campaign)}</b>
-    <p class="muted" style="margin:2px 0 0">Run by ${esc(r.owner)} using “${esc(r.name)}”, with ${plural(changes(r),"house rule")}.</p>
+    <p class="muted" style="margin:2px 0 0">${LANGUAGE==="zh"?`主持人：${esc(r.owner)}，使用规则集“${esc(r.name)}”，包含 ${changes(r)} 条自定义规则。`:`Run by ${esc(r.owner)} using “${esc(r.name)}”, with ${plural(changes(r),"house rule")}.`}</p>
     ${V.joinAlready?`<p style="margin:8px 0 0;font-weight:500">You're already in this campaign.</p><div class="row"><button class="btn" data-go="pview" data-id="${r.id}">Open campaign</button></div>`
       :`<div class="row"><button class="btn" data-confirmjoin="${r.id}">Add to my campaigns</button><button class="btn ghost" data-canceljoin>Not this one</button></div>`}</div></div>`:""}`;
 }
 
 function pviewPage(){
   const r=byId(V.id);if(!r)return notFound();
-  return `${head("map",r.campaign)}
-  <dl class="props"><dt>Game master</dt><dd>${esc(r.owner)}</dd><dt>Ruleset</dt><dd>${esc(r.name)}</dd><dt>Base system</dt><dd><span class="tag">${esc(r.base)}</span></dd></dl>
-  ${r.desc?`<div class="note">${ic("info",20)}<div>${esc(r.desc)}</div></div>`:""}
+  return `${head("map",r.campaign,null,false,true)}
+  <dl class="props"><dt>Game master</dt><dd><span data-user-content>${esc(r.owner)}</span></dd><dt>Ruleset</dt><dd><span data-user-content>${esc(r.name)}</span></dd><dt>Base system</dt><dd><span data-user-content class="tag">${esc(r.base)}</span></dd></dl>
+  ${r.desc?`<div class="note">${ic("info",20)}<div data-user-content>${esc(r.desc)}</div></div>`:""}
   <div class="actions"><button class="btn ghost" data-print>${ic("print",16)}Print rules</button><button class="btn ghost" data-dice>${ic("dice",16)}Roll dice</button><button class="btn ghost" data-go="conds">${ic("shield",16)}Conditions</button></div>
   ${printHead(r)}<h2>Rules</h2>${rulesList(r)}${rulingsSection(r,false)}
   <div class="actions" style="margin-top:40px"><button class="btn ghost" data-leave="${r.id}">${ic("door",16)}Leave campaign</button></div>`;
@@ -1331,7 +1462,7 @@ function ruleEditor(r,x){
   const isCustom=x.src==="Custom", o=OFFICIAL.find(z=>z.id===x.id);
   return `<form class="edit-box no-print" id="ruleEditForm" data-rule="${x.id}" aria-label="Edit ${esc(x.title)}">
     ${isCustom?`<div class="two"><div><label class="lb" for="erTitle" style="margin-top:0">Rule name</label><input class="field" id="erTitle" required value="${esc(x.title)}"></div>
-      <div><label class="lb" for="erCat" style="margin-top:0">Category</label><select class="field" id="erCat">${CATS.map(c=>`<option ${c===x.cat?"selected":""}>${esc(c)}</option>`).join("")}</select></div></div>`
+      <div><label class="lb" for="erCat" style="margin-top:0">Category</label><select class="field" id="erCat">${CATS.map(c=>`<option value="${esc(c)}" ${c===x.cat?"selected":""}>${esc(c)}</option>`).join("")}</select></div></div>`
       :`<b style="font-size:17px">${esc(x.title)}</b><p class="orig-ref"><b>Official 5e:</b> ${esc(o.text)}</p>`}
     <label class="lb" for="erText" ${isCustom?"":'style="margin-top:0"'}>${isCustom?"How it works":"Your table's version"}</label>
     <textarea class="field" id="erText" required>${esc(x.text)}</textarea>
@@ -1372,7 +1503,7 @@ function rulingsSection(r,gm){
 }
 function printHead(r){
   const d=new Date().toLocaleDateString(undefined,{year:"numeric",month:"long",day:"numeric"});
-  return `<div class="print-only ph-head"><span>${esc(r.campaign)} · Run by ${esc(r.owner)} · Based on ${esc(r.base)}</span><span>Printed from Rulebook, ${d}</span></div>`;
+  return `<div class="print-only ph-head"><span>${esc(r.campaign)} · ${LANGUAGE==="zh"?`主持人：${esc(r.owner)} · 基于 ${esc(r.base)}`:`Run by ${esc(r.owner)} · Based on ${esc(r.base)}`}</span><span>${LANGUAGE==="zh"?"由 Rulebook 打印，":"Printed from Rulebook, "}${d}</span></div>`;
 }
 function printRules(){
   if(V.filter!=="All"||V.q){V.filter="All";V.q="";render();}
@@ -1462,7 +1593,7 @@ function modalHTML(){
 function render(){
   hexN=0;
   const root=$("#root");
-  if(!S.user){root.innerHTML=authView();bindAuth();return;}
+  if(!S.user){root.innerHTML=authView();translateRendered(root);bindLanguage();bindAuth();return;}
   if(V.pendingJoin&&cloudReady){const c=V.pendingJoin,r=S.rulesets.find(x=>x.shareCode===c);V.pendingJoin=null;
     Object.assign(V,{view:"join",id:null,modal:null,joinRaw:c,joinFound:null,joinErr:""});
     if(!r)V.joinErr=cloud?"No campaign uses that invite link. Check the link with your GM.":"No campaign uses that invite link. Invites only work in the browser they were made in while Rulebook is offline.";
@@ -1473,10 +1604,12 @@ function render(){
   const role=roleOf(V.view);
   root.innerHTML=`<div class="app">${sidebar()}
     <div class="main" ${role?`data-role="${role}"`:""}><div class="topbar"><button class="iconbtn menu-btn" id="menu" aria-label="Open menu" aria-expanded="${V.sideOpen}">${ic("menu",20)}</button>${crumbs()}
-      <div class="tb-right">${themeBtn()}<button class="tb-dice" data-dice>${ic("dice",16)}Roll dice</button></div></div>
+      <div class="tb-right">${languageControl()}${themeBtn()}<button class="tb-dice" data-dice>${ic("dice",16)}Roll dice</button></div></div>
     <div class="scroll"><div style="position:relative">${(()=>{const cr=coverRuleset(),ctl=cr&&cr.owner===me()&&["view","edit"].includes(V.view)?coverControls(cr):"";return V.repo?ctl+cover(role,cr):cover(role,cr)+ctl;})()}</div><main class="page">${(pages[V.view]||homePage)()}</main></div></div></div>
     ${V.sideOpen?'<div class="scrim" data-scrim></div>':""}${tabbar(role)}${modalHTML()}`;
   const wasFresh=V.fresh;V.fresh=false;
+  translateRendered(root);
+  bindLanguage();
   bind();
   if(V.focus){document.querySelector("#root "+V.focus)?.focus({preventScroll:true});V.focus=null;}
   if(wasFresh)document.querySelector("#root .dres")?.scrollIntoView({block:"nearest"});
@@ -1501,7 +1634,7 @@ function bind(){
   const rememberDice=()=>{try{localStorage.setItem("rulebook-dice",JSON.stringify(V.dice));}catch(e){}};
   ["#diceN","#diceM"].forEach(sel=>{const el=$(sel);if(!el)return;
     el.addEventListener("focus",()=>el.select());
-    el.addEventListener("input",()=>{readDiceInputs();const l=$("#rollLabel");if(l)l.textContent="Roll "+exprLabel(trayExpr(),false);});
+    el.addEventListener("input",()=>{readDiceInputs();const l=$("#rollLabel");if(l)l.textContent=translateText("Roll "+exprLabel(trayExpr(),false));});
     el.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();readDiceInputs();rememberDice();doRoll();V.focus=sel;render();}});
     el.addEventListener("blur",()=>{readDiceInputs();el.value=sel==="#diceM"?(V.dice.mod>0?"+"+V.dice.mod:V.dice.mod):V.dice.n;rememberDice();});});
   on("[data-roll]",()=>{readDiceInputs();rememberDice();doRoll();V.focus="[data-roll]";render();});
