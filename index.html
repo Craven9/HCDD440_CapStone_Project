@@ -768,7 +768,50 @@ let S;
 try{S=JSON.parse(localStorage.getItem("rulebook-v1"))||seed();}catch(e){S=seed();}
 S.presets=S.presets||{};
 S.rulesets.forEach(r=>{if(!r.rulings)r.rulings=r.id==="rs-ember"?EMBER_RULINGS.map(x=>({...x})):[];});
-function save(){try{localStorage.setItem("rulebook-v1",JSON.stringify(S));return true;}catch(e){return false;}}
+/* ---------- Database sync: rulesets are stored in MongoDB through /api/rulesets ---------- */
+// Accounts, dice presets, and joined campaigns stay in this browser. Rulesets are also sent to the
+// database so GMs and players on other devices see the same ones. If the API can't be reached
+// (for example, index.html opened straight from a folder), the app keeps working from localStorage.
+const API="/api/rulesets";
+let cloud=false,cloudReady=false,synced={},syncWarned=false;
+function cloudFail(){if(!syncWarned){syncWarned=true;toast("Couldn't save to the database. Your changes are kept in this browser.");}}
+function syncRulesets(){
+  if(!cloud)return;
+  const now={};
+  S.rulesets.forEach(r=>{
+    const j=JSON.stringify(r);now[r.id]=j;if(synced[r.id]===j)return;
+    const prev=synced[r.id];synced[r.id]=j;
+    fetch(API+"?id="+encodeURIComponent(r.id),{method:"PUT",headers:{"Content-Type":"application/json"},body:j})
+      .then(x=>{if(!x.ok)throw x.status;syncWarned=false;})
+      .catch(()=>{if(synced[r.id]===j){if(prev===undefined)delete synced[r.id];else synced[r.id]=prev;}cloudFail();});
+  });
+  Object.keys(synced).forEach(id=>{
+    if(id in now)return;
+    const prev=synced[id];delete synced[id];
+    fetch(API+"?id="+encodeURIComponent(id),{method:"DELETE"})
+      .then(x=>{if(!x.ok)throw x.status;})
+      .catch(()=>{if(!(id in synced))synced[id]=prev;cloudFail();});
+  });
+}
+// Runs once at startup: the database's rulesets replace this browser's copies.
+// The first time a browser connects, rulesets it made earlier are uploaded instead of lost.
+async function loadCloud(){
+  try{
+    const res=await fetch(API,{cache:"no-store"});
+    if(!res.ok||!(res.headers.get("content-type")||"").includes("json"))return;
+    const list=await res.json();if(!Array.isArray(list))return;
+    const ids=new Set(list.map(r=>r.id)),codes=new Set(list.map(r=>r.shareCode).filter(Boolean));
+    const localOnly=S.cloudSynced?[]:S.rulesets.filter(r=>!ids.has(r.id)&&!(r.shareCode&&codes.has(r.shareCode)));
+    list.forEach(r=>{if(!r.rulings)r.rulings=[];synced[r.id]=JSON.stringify(r);});
+    S.rulesets=list.concat(localOnly);
+    S.joined=S.joined.filter(id=>S.rulesets.some(r=>r.id===id));
+    S.cloudSynced=true;cloud=true;save();
+    // A link to a ruleset that only exists in the database can open now that it has loaded
+    if(S.user&&!V.pendingJoin&&V.view==="home"&&!V.modal){const r=parseHash(startHash);if(r&&r.view!=="home"){V.view=r.view;V.id=r.id;setHistory(false);}}
+  }catch(e){}
+  finally{cloudReady=true;render();}
+}
+function save(){syncRulesets();try{localStorage.setItem("rulebook-v1",JSON.stringify(S));return true;}catch(e){return false;}}
 
 const joinParam=(new URLSearchParams(location.search).get("join")||"").trim().toUpperCase();
 if(joinParam){try{history.replaceState(null,"",siteURL());}catch(e){}}
@@ -803,7 +846,7 @@ function confirmThen(title,text,ok,run){V.menu=null;V.modal={type:"confirm",titl
 const ROUTES=["home","gm","newRuleset","edit","view","player","join","pview","conds"];
 const NEEDS_ID=["edit","view","pview"];
 const routeHash=(view,id)=>"#/"+view+(id?"/"+encodeURIComponent(id):"");
-function parseHash(){const m=location.hash.match(/^#\/(\w+)(?:\/([^/]+))?$/);if(!m||!ROUTES.includes(m[1]))return null;
+function parseHash(h=location.hash){const m=h.match(/^#\/(\w+)(?:\/([^/]+))?$/);if(!m||!ROUTES.includes(m[1]))return null;
   const id=m[2]?decodeURIComponent(m[2]):null;if(NEEDS_ID.includes(m[1])&&!(id&&byId(id)))return{view:"home",id:null};return{view:m[1],id:NEEDS_ID.includes(m[1])?id:null};}
 function setHistory(push,view=V.view,id=V.id){try{const h=routeHash(view,id);if(location.hash===h)return;const url=siteURL()+h;push?history.pushState(null,"",url):history.replaceState(null,"",url);}catch(e){}}
 window.addEventListener("popstate",()=>{if(!S.user)return;const r=parseHash()||{view:"home",id:null};go(r.view,r.id,true);});
@@ -957,7 +1000,7 @@ function authView(){
     <h1>${login?"Welcome back to the table":"Create your account"}</h1>
     <p class="sub">Keep your group's D&D rules, house rules and all, in one shared place.</p>
     ${V.pendingJoin?`<div class="demo-note" style="background:var(--gm-soft)">${ic("link",18)}<div>You've been invited to a campaign. Log in or try the demo, and we'll take you straight to it.</div></div>`:""}
-    <div class="demo-note">${ic("info",18)}<div><b>This is a demo.</b> Accounts and rulesets are saved only in this browser, so please don't use a real password.</div></div>
+    <div class="demo-note">${ic("info",18)}<div><b>This is a demo.</b> Accounts are saved only in this browser, so please don't use a real password. Rulesets are shared through the Rulebook database.</div></div>
     <form id="authForm">
       <label class="lb" for="em">Email</label>
       <input class="field" id="em" type="email" required placeholder="you@example.com" autocomplete="email">
@@ -1345,9 +1388,9 @@ function render(){
   hexN=0;
   const root=$("#root");
   if(!S.user){root.innerHTML=authView();bindAuth();return;}
-  if(V.pendingJoin){const c=V.pendingJoin,r=S.rulesets.find(x=>x.shareCode===c);V.pendingJoin=null;
+  if(V.pendingJoin&&cloudReady){const c=V.pendingJoin,r=S.rulesets.find(x=>x.shareCode===c);V.pendingJoin=null;
     Object.assign(V,{view:"join",id:null,modal:null,joinRaw:c,joinFound:null,joinErr:""});
-    if(!r)V.joinErr="No campaign uses that invite link. Invites only work in the browser they were made in while Rulebook is a demo.";
+    if(!r)V.joinErr=cloud?"No campaign uses that invite link. Check the link with your GM.":"No campaign uses that invite link. Invites only work in the browser they were made in while Rulebook is offline.";
     else if(S.joined.includes(r.id)){V.view="pview";V.id=r.id;}
     else V.joinFound=r;
     setHistory(false);}
@@ -1500,9 +1543,11 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(V.menu){V.menu=n
 window.addEventListener("beforeprint",()=>{V.printing=true;document.querySelectorAll("details").forEach(d=>d.open=true);});
 window.addEventListener("afterprint",()=>{V.printing=false;render();});
 setTheme(curTheme(),false);
+const startHash=location.hash;
 if(S.user&&!V.pendingJoin){const r=parseHash();if(r){V.view=r.view;V.id=r.id;}}
 render();
 if(S.user)setHistory(false);
+loadCloud();
 </script>
 </body>
 </html>
