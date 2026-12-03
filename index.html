@@ -300,14 +300,23 @@ button.crumb:hover{background:var(--hover);color:var(--ink)}
 .theme-btn{display:inline-flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:7px;padding:4px 10px;font-size:14.5px;color:var(--ink)}
 .theme-btn:hover{background:var(--hover)}
 .theme-btn .i{color:var(--muted)}
-.language-select{height:32px;border:1px solid var(--line);border-radius:7px;background:var(--surface);padding:3px 8px;font-size:14px;color:var(--ink)}
-.language-select:hover{background:var(--hover)}
-.auth-theme{position:absolute;top:calc(16px + env(safe-area-inset-top,0px));right:16px;z-index:5}
-.auth-language{position:absolute;top:calc(16px + env(safe-area-inset-top,0px));right:112px;z-index:5}
+.language-picker{position:relative;display:inline-flex}
+.language-select{display:flex;align-items:center;gap:10px;height:32px;list-style:none;border:1px solid var(--line);border-radius:7px;background:var(--surface);padding:3px 8px;font-size:14px;color:var(--ink);cursor:pointer}
+.language-select::-webkit-details-marker{display:none}
+.language-select:hover,.language-picker[open]>.language-select{background:var(--hover)}
+.language-chevron{width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);margin:-4px 2px 0 0}
+.language-options{position:absolute;top:calc(100% + 6px);right:0;z-index:25;min-width:100%;padding:4px;border:1px solid var(--line);border-radius:9px;background:var(--surface);box-shadow:0 6px 18px var(--shadow)}
+.language-option{display:block;width:100%;border:0;border-radius:6px;background:transparent;padding:5px 9px;text-align:left;white-space:nowrap;color:var(--ink);font-size:14px}
+.language-option:hover,.language-option:focus-visible{background:var(--hover);color:var(--ink)}
+.language-option[aria-pressed="true"]{background:var(--acc-soft);color:var(--ink)}
+.auth-controls{position:absolute;top:calc(16px + env(safe-area-inset-top,0px));right:16px;z-index:5;display:flex;align-items:center;gap:8px}
 .auth{position:relative}
 html.theme-anim *,html.theme-anim *::before,html.theme-anim *::after{transition:background-color .2s,border-color .2s,color .2s,fill .2s!important}
-.tb-dice{display:inline-flex;align-items:center;gap:6px;background:none;border:1px solid var(--line);border-radius:7px;padding:4px 10px;font-size:14.5px;color:var(--ink)}
-.tb-dice:hover{background:var(--hover)}
+.page.home-page{position:relative}
+.home-dice{position:absolute;top:14px;right:48px;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:60px;padding:4px;border:0;border-radius:10px;background:transparent;color:var(--ink);font-size:13px;line-height:1.1}
+.home-dice-icon{display:grid;place-items:center;width:48px;height:48px;border:1px solid var(--line);border-radius:12px;background:var(--raised);color:var(--ink);transition:background-color .15s,border-color .15s}
+.home-dice:hover .home-dice-icon{background:var(--hover);border-color:var(--muted)}
+.home-dice .i{width:24px;height:24px}
 .scrim{display:none}
 .tabbar{display:none}
 .print-only{display:none}
@@ -411,13 +420,13 @@ html.theme-anim *,html.theme-anim *::before,html.theme-anim *::after{transition:
   .topbar{padding:0 6px;height:54px}
   .topbar .crumb:not(.here),.topbar .crumb-sep{display:none}
   .crumb.here{max-width:60vw;font-weight:700}
-  .tb-dice{display:none}
   .theme-btn .tl{display:none}
   .theme-btn{padding:8px}
   .language-select{height:36px}
   .page{padding:0 16px calc(110px + env(safe-area-inset-bottom,0px))}
   .page h1{font-size:30px}
   .page>.tile{width:62px;height:62px;margin-top:-34px}
+  .home-dice{right:16px}
   .lede{font-size:16.5px}
   .page h2{flex-wrap:wrap;font-size:19px}
   .cover{height:110px}
@@ -975,17 +984,21 @@ function translateRendered(root){
   });
 }
 function languageControl(cls=""){
-  return `<select class="language-select ${cls}" id="languageSelect" aria-label="Language"><option value="en" ${LANGUAGE==="en"?"selected":""}>English</option><option value="zh" ${LANGUAGE==="zh"?"selected":""}>简体中文</option></select>`;
+  return `<details class="language-picker ${cls}"><summary class="language-select" aria-label="Language"><span>${LANGUAGE==="zh"?"简体中文":"English"}</span><span class="language-chevron" aria-hidden="true"></span></summary><div class="language-options" role="group" aria-label="Language"><button class="language-option" type="button" data-language="en" aria-pressed="${LANGUAGE==="en"}">English</button><button class="language-option" type="button" data-language="zh" aria-pressed="${LANGUAGE==="zh"}">简体中文</button></div></details>`;
 }
 function bindLanguage(){
-  $("#languageSelect")?.addEventListener("change",e=>{
-    LANGUAGE=e.currentTarget.value==="zh"?"zh":"en";
+  document.querySelectorAll(".language-picker [data-language]").forEach(button=>button.addEventListener("click",e=>{
+    LANGUAGE=e.currentTarget.dataset.language==="zh"?"zh":"en";
     document.documentElement.lang=LANGUAGE==="zh"?"zh-CN":"en";
     try{localStorage.setItem(LANGUAGE_KEY,LANGUAGE);}catch(e){}
     render();
-    $("#languageSelect")?.focus({preventScroll:true});
-  });
+    document.querySelector(".language-picker>.language-select")?.focus({preventScroll:true});
+  }));
+  document.querySelectorAll(".language-picker").forEach(picker=>picker.addEventListener("keydown",e=>{
+    if(e.key==="Escape"&&picker.open){e.preventDefault();picker.open=false;picker.querySelector(".language-select")?.focus({preventScroll:true});}
+  }));
 }
+document.addEventListener("click",e=>document.querySelectorAll(".language-picker[open]").forEach(picker=>{if(!picker.contains(e.target))picker.open=false;}));
 const me=()=>S.user?.name||"You";
 const mine=()=>S.rulesets.filter(r=>r.owner===me());
 const byId=id=>S.rulesets.find(r=>r.id===id);
@@ -1154,7 +1167,7 @@ function authArt(){
   </div>`;
 }
 function authView(){
-  if(V.authStep===2) return `<div class="auth" data-role="gm">${themeBtn("auth-theme")}${languageControl("auth-language")}<div class="auth-form">${brand}
+  if(V.authStep===2) return `<div class="auth" data-role="gm"><div class="auth-controls">${themeBtn()}${languageControl()}</div><div class="auth-form">${brand}
     <p class="muted" style="margin:0 0 6px;font-weight:500">Step 2 of 2</p>
     <h1>Set up your account</h1><p class="sub">This is the name your players and GMs will see.</p>
     <form id="setupForm"><label class="lb" for="dn">Display name</label>
@@ -1162,7 +1175,7 @@ function authView(){
       <div class="err" id="aerr"></div><button class="btn">Continue to dashboard</button></form>
     <div style="margin-bottom:auto"></div></div>${authArt()}</div>`;
   const login=V.authMode==="login";
-  return `<div class="auth" data-role="gm">${themeBtn("auth-theme")}${languageControl("auth-language")}<div class="auth-form">${brand}
+  return `<div class="auth" data-role="gm"><div class="auth-controls">${themeBtn()}${languageControl()}</div><div class="auth-form">${brand}
     <h1>${login?"Welcome back to the table":"Create your account"}</h1>
     <p class="sub">Keep your group's D&D rules, house rules and all, in one shared place.</p>
     ${V.pendingJoin?`<div class="demo-note" style="background:var(--gm-soft)">${ic("link",18)}<div>You've been invited to a campaign. Log in or try the demo, and we'll take you straight to it.</div></div>`:""}
@@ -1288,7 +1301,7 @@ function rowMenu(id,items){
 
 /* ---------- Pages ---------- */
 function homePage(){
-  return `${head("d20","Welcome, "+me(),"Pick how you're using Rulebook today. You can switch any time from the sidebar.")}
+  return `${head("d20","Welcome, "+me(),"Pick how you're using Rulebook today. You can switch any time from the sidebar.")}<button class="home-dice" type="button" data-dice aria-label="Roll dice" title="Roll dice"><span class="home-dice-icon">${ic("dice",24)}</span><span>Roll dice</span></button>
   <div class="choices">
     <button class="choice" data-role="gm" data-go="gm"><div class="mini">${hex([[5,0,1,.2],[6,0,0,.3],[6,1,1,.14]])}<div class="tile">${ic("book",26,1.6)}</div></div>
       <div class="ct"><b>I'm running a game</b><span>Build rulesets on top of D&D 5e, add house rules, and share them with your players.</span></div></button>
@@ -1604,8 +1617,8 @@ function render(){
   const role=roleOf(V.view);
   root.innerHTML=`<div class="app">${sidebar()}
     <div class="main" ${role?`data-role="${role}"`:""}><div class="topbar"><button class="iconbtn menu-btn" id="menu" aria-label="Open menu" aria-expanded="${V.sideOpen}">${ic("menu",20)}</button>${crumbs()}
-      <div class="tb-right">${languageControl()}${themeBtn()}<button class="tb-dice" data-dice>${ic("dice",16)}Roll dice</button></div></div>
-    <div class="scroll"><div style="position:relative">${(()=>{const cr=coverRuleset(),ctl=cr&&cr.owner===me()&&["view","edit"].includes(V.view)?coverControls(cr):"";return V.repo?ctl+cover(role,cr):cover(role,cr)+ctl;})()}</div><main class="page">${(pages[V.view]||homePage)()}</main></div></div></div>
+      <div class="tb-right">${themeBtn()}${languageControl()}</div></div>
+    <div class="scroll"><div style="position:relative">${(()=>{const cr=coverRuleset(),ctl=cr&&cr.owner===me()&&["view","edit"].includes(V.view)?coverControls(cr):"";return V.repo?ctl+cover(role,cr):cover(role,cr)+ctl;})()}</div><main class="page ${V.view==="home"?"home-page":""}">${(pages[V.view]||homePage)()}</main></div></div></div>
     ${V.sideOpen?'<div class="scrim" data-scrim></div>':""}${tabbar(role)}${modalHTML()}`;
   const wasFresh=V.fresh;V.fresh=false;
   translateRendered(root);
