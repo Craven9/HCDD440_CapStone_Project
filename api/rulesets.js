@@ -46,6 +46,16 @@ module.exports = async (req, res) => {
       return res.status(409).json({ error: "That invite code is already used by another ruleset" });
     }
     console.error(err);
-    return res.status(500).json({ error: "Database error" });
+    return res.status(500).json({ error: "Database error", reason: explain(err) });
   }
 };
+
+// A plain-English reason for a failed connection. Never includes the connection string or password.
+function explain(err) {
+  const msg = String((err && err.message) || err);
+  if (/MONGODB_URI is not set/.test(msg)) return "MONGODB_URI is missing in Vercel. Add it, check Production, then redeploy.";
+  if (/auth|Authentication/i.test(msg)) return "Atlas rejected the username or password. Check both in the MONGODB_URI value (they are case-sensitive), then redeploy.";
+  if (/Invalid scheme|Invalid connection string|URI|ENOTFOUND|querySrv/i.test(msg)) return "The connection string is mistyped. It should start with mongodb+srv:// and have no quotes or spaces.";
+  if (/timed out|Server selection|ECONNREFUSED|IP/i.test(msg)) return "Atlas can't be reached. In Atlas Network Access, allow 0.0.0.0/0.";
+  return "Unexpected: " + msg.replace(/mongodb(\+srv)?:\/\/[^\s]+/g, "[connection string]").slice(0, 200);
+}
