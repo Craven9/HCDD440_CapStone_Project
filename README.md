@@ -4,6 +4,9 @@
 
 Rulebook is a browser-based demo for managing D&D 5e rulesets, house rules, campaign invites, GM rulings, and dice rolls. MongoDB Atlas stores shared rulesets and account data; Vercel serverless functions provide the API. Most of the user interface and application logic currently lives in one file: [`index.html`](index.html).
 
+HCDD 440 Capstone Classwork final presentation slides:
+https://docs.google.com/presentation/d/1fB4UnhaOGrtpUsKOplxqbb0fW-QedEy4QsF4l9b7N6o/edit?usp=sharing
+
 ## Project files
 
 | File | Purpose |
